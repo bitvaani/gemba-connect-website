@@ -1,0 +1,306 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useEffect, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
+
+/* ═══════════════════════════════════════════════════════════
+   HERO — Industrial vault doors open to reveal a vertical
+   energy column that pulses through scroll stages.
+   
+   No road. No truck. Instead: a single luminous vertical
+   beam that grows, pulses, and connects as the story unfolds.
+   ═══════════════════════════════════════════════════════════ */
+
+export default function Hero() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  /* Door refs */
+  const doorWrapRef = useRef<HTMLDivElement>(null);
+  const doorLeftRef = useRef<HTMLDivElement>(null);
+  const doorRightRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+
+  /* Content refs */
+  const worldRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
+
+  /* Text stage refs */
+  const s1Ref = useRef<HTMLDivElement>(null);
+  const s2Ref = useRef<HTMLDivElement>(null);
+  const s3Ref = useRef<HTMLDivElement>(null);
+  const s4Ref = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  /* ── DOOR ANIMATION (auto on load) ── */
+  useEffect(() => {
+    if (!mounted) return;
+    const intro = gsap.timeline({ delay: 0.2 });
+
+    // Light seam appears
+    if (lightRef.current) {
+      intro.fromTo(lightRef.current,
+        { opacity: 0, scaleY: 0 },
+        { opacity: 1, scaleY: 1, duration: 1.2, ease: "power2.inOut" },
+        0.3
+      );
+    }
+
+    // Doors slide open
+    if (doorLeftRef.current) {
+      intro.to(doorLeftRef.current, { xPercent: -102, duration: 1.6, ease: "power4.inOut" }, 1.2);
+    }
+    if (doorRightRef.current) {
+      intro.to(doorRightRef.current, { xPercent: 102, duration: 1.6, ease: "power4.inOut" }, 1.2);
+    }
+
+    // Light brightens then fades
+    if (lightRef.current) {
+      intro.to(lightRef.current, { opacity: 0, duration: 0.8 }, 2.0);
+    }
+
+    // Door wrapper disappears
+    if (doorWrapRef.current) {
+      intro.to(doorWrapRef.current, { autoAlpha: 0, duration: 0.4 }, 2.6);
+    }
+
+    // World fades in
+    if (worldRef.current) {
+      gsap.set(worldRef.current, { opacity: 0 });
+      intro.to(worldRef.current, { opacity: 1, duration: 1.0, ease: "power1.in" }, 1.8);
+    }
+
+    return () => { intro.kill(); };
+  }, [mounted]);
+
+  /* ── SCROLL-DRIVEN STAGES ── */
+  useEffect(() => {
+    if (!mounted || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "+=500%",
+          scrub: 2.5,
+          pin: true,
+          anticipatePin: 1,
+        },
+      });
+
+      /* Beam grows taller as we scroll */
+      if (beamRef.current) {
+        tl.fromTo(beamRef.current,
+          { scaleY: 0.3, opacity: 0.3 },
+          { scaleY: 1, opacity: 1, duration: 0.9, ease: "power1.inOut" },
+          0
+        );
+      }
+
+      /* Stage 1 (0.00→0.22): "Gemba Connect" + tagline */
+      if (s1Ref.current) {
+        gsap.set(s1Ref.current, { opacity: 0, y: 50 });
+        tl.to(s1Ref.current, { opacity: 1, y: 0, duration: 0.10, ease: "power2.out" }, 0.02);
+        tl.to(s1Ref.current, { opacity: 0, y: -30, duration: 0.08 }, 0.22);
+      }
+
+      /* Stage 2 (0.25→0.47): The problem */
+      if (s2Ref.current) {
+        gsap.set(s2Ref.current, { opacity: 0, y: 40 });
+        tl.to(s2Ref.current, { opacity: 1, y: 0, duration: 0.10, ease: "power2.out" }, 0.26);
+        tl.to(s2Ref.current, { opacity: 0, y: -30, duration: 0.08 }, 0.47);
+      }
+
+      /* Stage 3 (0.50→0.72): "This is where we take over" */
+      if (s3Ref.current) {
+        gsap.set(s3Ref.current, { opacity: 0, y: 40 });
+        tl.to(s3Ref.current, { opacity: 1, y: 0, duration: 0.10, ease: "power2.out" }, 0.51);
+        tl.to(s3Ref.current, { opacity: 0, y: -30, duration: 0.08 }, 0.72);
+      }
+
+      /* Stage 4 (0.75→1.0): Operate. Accelerate. Dominate. + CTA */
+      if (s4Ref.current) {
+        gsap.set(s4Ref.current, { opacity: 0, y: 40 });
+        tl.to(s4Ref.current, { opacity: 1, y: 0, duration: 0.10, ease: "power2.out" }, 0.76);
+      }
+      if (ctaRef.current) {
+        gsap.set(ctaRef.current, { opacity: 0, y: 20 });
+        tl.to(ctaRef.current, { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" }, 0.88);
+      }
+
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [mounted]);
+
+  return (
+    <section ref={sectionRef} className="relative h-screen w-full overflow-hidden bg-[#050709]">
+
+      {/* ═══ DOORS ═══ */}
+      <div ref={doorWrapRef} className="absolute inset-0 z-50">
+
+        {/* Light seam behind door gap */}
+        <div ref={lightRef} className="absolute inset-0 flex items-center justify-center z-10 opacity-0 origin-center">
+          <div className="w-[4px] h-[80%] bg-gradient-to-b from-transparent via-[rgba(180,210,240,0.7)] to-transparent rounded-full blur-[2px]" />
+          <div className="absolute w-[200px] h-[60%] bg-[rgba(144,209,241,0.06)] rounded-full blur-[50px]" />
+        </div>
+
+        {/* Left door — dark industrial steel */}
+        <div
+          ref={doorLeftRef}
+          className="absolute top-0 left-0 w-1/2 h-full z-30"
+          style={{ background: "linear-gradient(165deg, #2a3040 0%, #1e2530 20%, #161c26 40%, #111720 60%, #161c26 80%, #222a36 100%)" }}
+        >
+          <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 1.5px, rgba(255,255,255,0.08) 1.5px, rgba(255,255,255,0.08) 2.5px)" }} />
+          <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 100px, rgba(255,255,255,0.04) 100px, rgba(255,255,255,0.04) 101px)" }} />
+          <div className="absolute right-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-transparent via-[rgba(255,255,255,0.06)] to-transparent" />
+          <div className="absolute right-5 top-1/2 -translate-y-1/2 w-1.5 h-20 rounded-full bg-gradient-to-b from-transparent via-[rgba(255,255,255,0.06)] to-transparent" />
+          {[5, 95].map(t => (
+            <div key={`lr-${t}`} className="absolute w-2.5 h-2.5 rounded-full right-4" style={{ top: `${t}%`, background: "radial-gradient(circle at 40% 35%, rgba(255,255,255,0.12), rgba(0,0,0,0.2))" }} />
+          ))}
+        </div>
+
+        {/* Right door */}
+        <div
+          ref={doorRightRef}
+          className="absolute top-0 right-0 w-1/2 h-full z-30"
+          style={{ background: "linear-gradient(195deg, #2a3040 0%, #1e2530 20%, #161c26 40%, #111720 60%, #161c26 80%, #222a36 100%)" }}
+        >
+          <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 1.5px, rgba(255,255,255,0.08) 1.5px, rgba(255,255,255,0.08) 2.5px)" }} />
+          <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 100px, rgba(255,255,255,0.04) 100px, rgba(255,255,255,0.04) 101px)" }} />
+          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-transparent via-[rgba(255,255,255,0.06)] to-transparent" />
+          <div className="absolute left-5 top-1/2 -translate-y-1/2 w-1.5 h-20 rounded-full bg-gradient-to-b from-transparent via-[rgba(255,255,255,0.06)] to-transparent" />
+          {[5, 95].map(t => (
+            <div key={`rr-${t}`} className="absolute w-2.5 h-2.5 rounded-full left-4" style={{ top: `${t}%`, background: "radial-gradient(circle at 40% 35%, rgba(255,255,255,0.12), rgba(0,0,0,0.2))" }} />
+          ))}
+        </div>
+      </div>
+
+      {/* ═══ WORLD ═══ */}
+      <div ref={worldRef} className="absolute inset-0 z-10 opacity-0">
+
+        {/* Ambient environment */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[700px] bg-[rgba(144,209,241,0.025)] rounded-full blur-[140px]" />
+          <div className="absolute top-[20%] left-[15%] w-[200px] h-[200px] bg-[rgba(200,248,169,0.01)] rounded-full blur-[80px]" />
+          <div className="absolute bottom-[20%] right-[15%] w-[200px] h-[200px] bg-[rgba(144,209,241,0.015)] rounded-full blur-[80px]" />
+        </div>
+
+        {/* Central energy beam — vertical column of intelligence */}
+        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] pointer-events-none">
+          {/* Main beam */}
+          <div ref={beamRef} className="absolute inset-0 origin-bottom">
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[rgba(144,209,241,0.08)] to-transparent" />
+            <div className="absolute inset-0 w-[1px] mx-auto bg-gradient-to-b from-transparent via-[rgba(144,209,241,0.15)] to-transparent" />
+          </div>
+          {/* Dashed pulse overlay */}
+          <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent, transparent 20px, rgba(144,209,241,0.06) 20px, rgba(144,209,241,0.06) 22px)" }} />
+          {/* Signal dot traveling down */}
+          <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 2 100" preserveAspectRatio="none">
+            <circle r="1.5" fill="#90D1F1" opacity="0.5" cx="1">
+              <animate attributeName="cy" from="5" to="95" dur="4s" repeatCount="indefinite" />
+            </circle>
+          </svg>
+        </div>
+
+        {/* Subtle horizontal scan lines */}
+        {[25, 50, 75].map(y => (
+          <div key={y} className="absolute left-[10%] right-[10%] h-px" style={{ top: `${y}%`, background: "linear-gradient(to right, transparent, rgba(144,209,241,0.04), transparent)" }} />
+        ))}
+
+        {/* Corner accents */}
+        <svg className="absolute top-6 left-6 w-8 h-8 text-white/[0.04]" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1"><path d="M0 12V0h12" /></svg>
+        <svg className="absolute top-6 right-6 w-8 h-8 text-white/[0.04]" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1"><path d="M32 12V0H20" /></svg>
+        <svg className="absolute bottom-6 left-6 w-8 h-8 text-white/[0.04]" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1"><path d="M0 20v12h12" /></svg>
+        <svg className="absolute bottom-6 right-6 w-8 h-8 text-white/[0.04]" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1"><path d="M32 20v12H20" /></svg>
+      </div>
+
+      {/* ═══ TEXT STAGES ═══ */}
+      <div className="absolute inset-0 z-20 pointer-events-none">
+
+        {/* Stage 1: Brand + Tagline */}
+        <div ref={s1Ref} className="absolute inset-0 flex flex-col items-center justify-end pb-[8%] sm:pb-[10%] px-6 opacity-0">
+          <p className="text-[11px] sm:text-xs uppercase tracking-[0.35em] text-[#90D1F1]/50 mb-5 sm:mb-6">
+            Gemba Connect
+          </p>
+          <h1 className="text-[28px] sm:text-[38px] md:text-[48px] lg:text-[58px] xl:text-[68px] font-bold tracking-tight leading-[1.06] text-[#F5F7FA] text-center max-w-[900px]">
+            Where AI Powers Operations
+          </h1>
+          <p className="mt-3 sm:mt-4 text-base sm:text-lg md:text-xl text-[rgba(245,247,250,0.45)] text-center max-w-[600px] leading-relaxed">
+            Unifying People, Processes & Technology.
+          </p>
+        </div>
+
+        {/* Stage 2: The Problem */}
+        <div ref={s2Ref} className="absolute inset-0 flex flex-col items-center justify-center px-6 opacity-0">
+          <div className="w-8 h-px bg-[#90D1F1]/20 mb-6" />
+          <p className="text-[28px] sm:text-[34px] md:text-[42px] lg:text-[50px] font-bold tracking-tight leading-[1.15] text-[#F5F7FA] text-center max-w-[800px]">
+            Companies lose <span className="text-[#90D1F1]">20–30%</span> of revenue
+          </p>
+          <p className="mt-2 text-[28px] sm:text-[34px] md:text-[42px] lg:text-[50px] font-bold tracking-tight leading-[1.15] text-[rgba(245,247,250,0.35)] text-center max-w-[800px]">
+            to manual workflows & disconnected processes.
+          </p>
+        </div>
+
+        {/* Stage 3: The Takeover */}
+        <div ref={s3Ref} className="absolute inset-0 flex flex-col items-center justify-center px-6 opacity-0">
+          <p className="text-[11px] uppercase tracking-[0.4em] text-[#C8F8A9]/40 mb-6">
+            The Turning Point
+          </p>
+          <h2 className="text-[32px] sm:text-[42px] md:text-[54px] lg:text-[66px] font-bold tracking-tight leading-[1.05] text-[#F5F7FA] text-center">
+            This is where
+          </h2>
+          <h2 className="text-[32px] sm:text-[42px] md:text-[54px] lg:text-[66px] font-bold tracking-tight leading-[1.05] text-center">
+            <span className="text-[#90D1F1]">we take over.</span>
+          </h2>
+        </div>
+
+        {/* Stage 4: Operate. Accelerate. Dominate. + Origin */}
+        <div ref={s4Ref} className="absolute inset-0 flex flex-col items-center justify-center px-6 opacity-0">
+          <h2 className="text-[30px] sm:text-[40px] md:text-[50px] lg:text-[62px] font-bold tracking-tight leading-[1.08] text-[#F5F7FA] text-center">
+            Operate. Accelerate. <span className="text-[#C8F8A9]">Dominate.</span>
+          </h2>
+          <div className="mt-8 sm:mt-10 max-w-[520px] text-center">
+            <p className="text-sm sm:text-base text-[rgba(245,247,250,0.40)] leading-relaxed">
+              Built by <span className="text-[rgba(245,247,250,0.65)]">Gemba Concepts</span> — consultants who&apos;ve spent years fixing real factory problems.
+            </p>
+            <p className="mt-3 text-sm sm:text-base text-[rgba(245,247,250,0.40)] leading-relaxed">
+              Gemba Connect brings that expertise into an <span className="text-[#90D1F1]/70">AI-powered platform</span> that runs your operations smarter.
+            </p>
+          </div>
+
+          {/* CTA */}
+          <div ref={ctaRef} className="mt-10 flex flex-col sm:flex-row gap-3 opacity-0 pointer-events-auto">
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 bg-[#90D1F1]/10 hover:bg-[#90D1F1]/20 text-[#90D1F1] font-semibold px-8 py-3.5 rounded-full border border-[#90D1F1]/20 hover:border-[#90D1F1]/40 transition-all duration-300 text-sm hover:shadow-[0_0_30px_rgba(144,209,241,0.12)]"
+            >
+              Talk to an operations expert
+              <ArrowRight size={15} strokeWidth={2} />
+            </Link>
+            <Link
+              href="#how-it-works"
+              className="inline-flex items-center justify-center gap-2 text-[rgba(245,247,250,0.45)] hover:text-[#F5F7FA] font-medium px-8 py-3.5 text-sm transition-colors border border-white/8 hover:border-white/15 rounded-full"
+            >
+              See how it works
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Scroll hint */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 opacity-25">
+        <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center p-1.5">
+          <div className="w-1 h-2 rounded-full bg-white/50 animate-bounce" />
+        </div>
+      </div>
+    </section>
+  );
+}

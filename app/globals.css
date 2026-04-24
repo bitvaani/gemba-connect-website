@@ -1,26 +1,563 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ── Global theme tokens (dark is default) ─────────────── */
+:root,
+:root[data-theme="dark"] {
+  --bg: #06080B;
+  --surface: #0B1117;
+  --surface-2: #0F1620;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #F5F7FA;
+  --text-secondary: rgba(245, 247, 250, 0.72);
+  --text-muted: rgba(245, 247, 250, 0.48);
+  --accent-1: #90D1F1;
+  --accent-2: #C8F8A9;
+  --glow: rgba(144, 209, 241, 0.18);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --selection-bg: rgba(144, 209, 241, 0.30);
+  --selection-fg: #F5F7FA;
+  --header-bg: linear-gradient(90deg, rgba(16,22,32,0.95) 0%, rgba(12,18,28,0.92) 30%, rgba(10,14,22,0.90) 70%, rgba(12,18,28,0.92) 100%);
+  --header-shadow: 0 20px 50px -20px rgba(0,0,0,0.55);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #F7F9FC;
+  --surface: #FFFFFF;
+  --surface-2: #EEF2F7;
+  --border: rgba(10, 18, 32, 0.10);
+  --border-strong: rgba(10, 18, 32, 0.18);
+  --text-primary: #0A1220;
+  --text-secondary: rgba(10, 18, 32, 0.72);
+  --text-muted: rgba(10, 18, 32, 0.48);
+  --accent-1: #0E7FB8;
+  --accent-2: #5CA636;
+  --glow: rgba(14, 127, 184, 0.14);
+  --scrollbar-thumb: rgba(10, 18, 32, 0.20);
+  --selection-bg: rgba(14, 127, 184, 0.22);
+  --selection-fg: #0A1220;
+  --header-bg: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(247,249,252,0.90) 30%, rgba(241,245,250,0.88) 70%, rgba(247,249,252,0.90) 100%);
+  --header-shadow: 0 16px 40px -20px rgba(10,18,32,0.18);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-accent-1: var(--accent-1);
+  --color-accent-2: var(--accent-2);
+  --color-glow: var(--glow);
+  --font-sans: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "JetBrains Mono", monospace;
+
+  /* Type scale — cinematic */
+  --text-hero: clamp(3rem, 8vw, 9rem);
+  --text-hero--line-height: 0.92;
+  --text-hero--letter-spacing: -0.035em;
+  --text-display: clamp(2rem, 5vw, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-eyebrow: 0.72rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.22em;
+
+  /* Spacing */
+  --spacing-gutter: clamp(1.5rem, 5vw, 6rem);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--text-primary);
+  scroll-behavior: auto;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.glass {
+  background: rgba(11, 17, 23, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.glass-card {
+  background: rgba(11, 17, 23, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.glass-card:hover {
+  border-color: rgba(144, 209, 241, 0.3);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(144, 209, 241, 0.08);
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ── Lenis smooth-scroll helper classes ─────────────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ── Reduced motion ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   MTS APP PAGE — scoped theme (activated inside .mts-theme)
+   These Tailwind tokens are declared globally but the CSS vars
+   only resolve inside `.mts-theme`, so the homepage is unaffected.
+   ════════════════════════════════════════════════════════════ */
+@theme inline {
+  --color-mts-background: var(--mts-background);
+  --color-mts-foreground: var(--mts-foreground);
+  --color-mts-surface: var(--mts-surface);
+  --color-mts-surface-2: var(--mts-surface-2);
+  --color-mts-surface-3: var(--mts-surface-3);
+  --color-mts-text-primary: var(--mts-text-primary);
+  --color-mts-text-secondary: var(--mts-text-secondary);
+  --color-mts-text-muted: var(--mts-text-muted);
+  --color-mts-accent: var(--mts-accent);
+  --color-mts-accent-light: var(--mts-accent-light);
+  --color-mts-accent-deep: var(--mts-accent-deep);
+  --color-mts-border: var(--mts-border);
+  --color-mts-border-light: var(--mts-border-light);
+  --color-mts-phone-body: var(--mts-phone-body);
+  --color-mts-phone-button: var(--mts-phone-button);
+}
+
+.mts-theme {
+  /* Dark (default) */
+  --mts-background: #000000;
+  --mts-foreground: #f5f5f5;
+  --mts-surface: #0a0a0a;
+  --mts-surface-2: #111111;
+  --mts-surface-3: #1a1a1a;
+  --mts-text-primary: #ffffff;
+  --mts-text-secondary: #a0a0a0;
+  --mts-text-muted: #666666;
+  --mts-accent: #0d7377;
+  --mts-accent-light: #14b8a6;
+  --mts-accent-deep: #0a5c5f;
+  --mts-border: #1e1e1e;
+  --mts-border-light: #333333;
+  --mts-phone-body: #1a1a2e;
+  --mts-phone-button: #2a2a3e;
+  --mts-card-shadow: rgba(0, 0, 0, 0.5);
+  --mts-glow: rgba(13, 115, 119, 0.15);
+
+  background: var(--mts-background);
+  color: var(--mts-foreground);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.mts-theme[data-mts-theme="light"] {
+  --mts-background: #f8fafb;
+  --mts-foreground: #1a1a1a;
+  --mts-surface: #ffffff;
+  --mts-surface-2: #f0f4f5;
+  --mts-surface-3: #e8eef0;
+  --mts-text-primary: #1a2e1a;
+  --mts-text-secondary: #4a6a4a;
+  --mts-text-muted: #7a9a7a;
+  --mts-accent: #2d6b2e;
+  --mts-accent-light: #3d8b3e;
+  --mts-accent-deep: #1e5a1f;
+  --mts-border: #d4e0d4;
+  --mts-border-light: #bcd0bc;
+  --mts-phone-body: #1a2e1a;
+  --mts-phone-button: #2a3e2a;
+  --mts-card-shadow: rgba(45, 107, 46, 0.08);
+  --mts-glow: rgba(45, 107, 46, 0.1);
+}
+
+/* Bridge: MTS page follows the global `html[data-theme]` toggle
+   unless a local `data-mts-theme` override is set on the wrapper. */
+html[data-theme="light"] .mts-theme:not([data-mts-theme="dark"]) {
+  --mts-background: #f8fafb;
+  --mts-foreground: #1a1a1a;
+  --mts-surface: #ffffff;
+  --mts-surface-2: #f0f4f5;
+  --mts-surface-3: #e8eef0;
+  --mts-text-primary: #1a2e1a;
+  --mts-text-secondary: #4a6a4a;
+  --mts-text-muted: #7a9a7a;
+  --mts-accent: #2d6b2e;
+  --mts-accent-light: #3d8b3e;
+  --mts-accent-deep: #1e5a1f;
+  --mts-border: #d4e0d4;
+  --mts-border-light: #bcd0bc;
+  --mts-phone-body: #1a2e1a;
+  --mts-phone-button: #2a3e2a;
+  --mts-card-shadow: rgba(45, 107, 46, 0.08);
+  --mts-glow: rgba(45, 107, 46, 0.1);
+}
+
+.mts-theme ::selection {
+  background: var(--mts-accent);
+  color: #ffffff;
+}
+
+.mts-theme .mts-gradient-text {
+  background: linear-gradient(135deg, var(--mts-accent-light), var(--mts-accent), var(--mts-accent-deep));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.mts-theme .mts-font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mts-theme .mts-noise-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Floating animation */
+@keyframes mts-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+.mts-theme .mts-animate-float { animation: mts-float 6s ease-in-out infinite; }
+.mts-theme .mts-animate-float-delayed { animation: mts-float 6s ease-in-out infinite; animation-delay: 2s; }
+.mts-theme .mts-animate-float-slow { animation: mts-float 8s ease-in-out infinite; animation-delay: 1s; }
+
+/* Marquee */
+@keyframes mts-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.mts-theme .mts-animate-marquee { animation: mts-marquee 25s linear infinite; }
+
+/* Card lift */
+.mts-theme .mts-card-lift {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mts-theme .mts-card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -15px var(--mts-glow);
+}
+
+/* Custom cursor hides system cursor across MTS page */
+@media (hover: hover) and (pointer: fine) {
+  .mts-theme,
+  .mts-theme a,
+  .mts-theme button,
+  .mts-theme [role="button"],
+  .mts-theme input,
+  .mts-theme textarea,
+  .mts-theme label {
+    cursor: none;
+  }
+
+  /* Global custom cursor — hide system cursor site-wide on desktop.
+     Keep the text caret on form fields for usability. */
+  html,
+  body,
+  a,
+  button,
+  [role="button"],
+  label,
+  .cursor-hover,
+  [data-cursor="hover"] {
+    cursor: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   GLOBAL LIGHT-MODE COMPATIBILITY LAYER
+   --------------------------------------------------------------
+   Legacy homepage/header/footer markup hard-codes the dark-mode
+   hex/rgba palette in Tailwind arbitrary-value classes.
+   This layer swaps every one of those literal classes to its
+   light equivalent whenever html[data-theme="light"] is active.
+   The MTS page uses its own `mts-*` token set, so it is
+   untouched by these selectors.
+
+   Pattern used: [class~="…"] matches a whitespace-separated class
+   token verbatim — safe for Tailwind names containing # [ ] / ( )
+   because the match is a quoted string, not a CSS identifier.
+   ════════════════════════════════════════════════════════════ */
+
+html[data-theme="light"] {
+  /* ---- Page / surface blacks ------------------------------------ */
+  [class~="bg-[#06080B]"],
+  [class~="bg-[#0B1117]"]           { background-color: var(--bg) !important; }
+  [class~="bg-[#06080B]/95"]        { background-color: rgba(247, 249, 252, 0.95) !important; }
+  [class~="bg-[#06080B]/80"]        { background-color: rgba(247, 249, 252, 0.80) !important; }
+  [class~="bg-[#06080B]/30"]        { background-color: rgba(247, 249, 252, 0.30) !important; }
+  [class~="from-[#06080B]/30"]      { --tw-gradient-from: rgba(247, 249, 252, 0.30) !important; }
+  [class~="to-[#06080B]/80"]        { --tw-gradient-to:   rgba(247, 249, 252, 0.80) !important; }
+  [class~="text-[#06080B]"]         { color: #FFFFFF !important; }
+
+  /* ---- Primary text (#F5F7FA) ----------------------------------- */
+  [class~="text-[#F5F7FA]"]         { color: var(--text-primary) !important; }
+  [class~="hover:text-[#F5F7FA]"]:hover { color: var(--text-primary) !important; }
+
+  /* ---- Secondary / muted text (rgba 245,247,250,…) ------------- */
+  [class~="text-[rgba(245,247,250,0.9)]"]  { color: rgba(10,18,32,0.90) !important; }
+  [class~="text-[rgba(245,247,250,0.85)]"] { color: rgba(10,18,32,0.85) !important; }
+  [class~="text-[rgba(245,247,250,0.8)]"]  { color: rgba(10,18,32,0.82) !important; }
+  [class~="text-[rgba(245,247,250,0.78)]"] { color: rgba(10,18,32,0.80) !important; }
+  [class~="text-[rgba(245,247,250,0.72)]"] { color: rgba(10,18,32,0.75) !important; }
+  [class~="text-[rgba(245,247,250,0.7)]"]  { color: rgba(10,18,32,0.72) !important; }
+  [class~="text-[rgba(245,247,250,0.65)]"] { color: rgba(10,18,32,0.70) !important; }
+  [class~="text-[rgba(245,247,250,0.62)]"] { color: rgba(10,18,32,0.68) !important; }
+  [class~="text-[rgba(245,247,250,0.6)]"]  { color: rgba(10,18,32,0.66) !important; }
+  [class~="text-[rgba(245,247,250,0.58)]"] { color: rgba(10,18,32,0.64) !important; }
+  [class~="text-[rgba(245,247,250,0.55)]"] { color: rgba(10,18,32,0.62) !important; }
+  [class~="text-[rgba(245,247,250,0.5)]"]  { color: rgba(10,18,32,0.58) !important; }
+  [class~="text-[rgba(245,247,250,0.48)]"] { color: rgba(10,18,32,0.56) !important; }
+  [class~="text-[rgba(245,247,250,0.45)]"] { color: rgba(10,18,32,0.54) !important; }
+  [class~="text-[rgba(245,247,250,0.42)]"] { color: rgba(10,18,32,0.52) !important; }
+  [class~="text-[rgba(245,247,250,0.4)]"]  { color: rgba(10,18,32,0.52) !important; }
+  [class~="text-[rgba(245,247,250,0.35)]"] { color: rgba(10,18,32,0.48) !important; }
+  [class~="text-[rgba(245,247,250,0.3)]"]  { color: rgba(10,18,32,0.45) !important; }
+  [class~="text-[rgba(245,247,250,0.2)]"]  { color: rgba(10,18,32,0.38) !important; }
+  [class~="text-[rgba(245,247,250,0.15)]"] { color: rgba(10,18,32,0.32) !important; }
+  [class~="decoration-[rgba(245,247,250,0.15)]"] { text-decoration-color: rgba(10,18,32,0.28) !important; }
+
+  /* Hover variants on the same rgba text colours */
+  [class~="hover:text-[rgba(245,247,250,0.8)]"]:hover  { color: rgba(10,18,32,0.82) !important; }
+  [class~="hover:text-[rgba(245,247,250,0.85)]"]:hover { color: rgba(10,18,32,0.85) !important; }
+  [class~="hover:text-[rgba(245,247,250,0.55)]"]:hover { color: rgba(10,18,32,0.62) !important; }
+
+  /* ---- White-alpha glass (bg / border / text) ------------------ */
+  [class~="bg-white/[0.02]"] { background-color: rgba(10,18,32,0.02)  !important; }
+  [class~="bg-white/[0.04]"] { background-color: rgba(10,18,32,0.035) !important; }
+  [class~="bg-white/[0.06]"] { background-color: rgba(10,18,32,0.045) !important; }
+  [class~="bg-white/[0.08]"] { background-color: rgba(10,18,32,0.06)  !important; }
+  [class~="bg-white/5"]      { background-color: rgba(10,18,32,0.04)  !important; }
+  [class~="bg-white/10"]     { background-color: rgba(10,18,32,0.06)  !important; }
+  [class~="hover:bg-white/5"]:hover  { background-color: rgba(10,18,32,0.05) !important; }
+  [class~="hover:bg-white/10"]:hover { background-color: rgba(10,18,32,0.08) !important; }
+
+  [class~="border-white/5"]      { border-color: rgba(10,18,32,0.08) !important; }
+  [class~="border-white/[0.06]"] { border-color: rgba(10,18,32,0.08) !important; }
+  [class~="border-white/[0.08]"] { border-color: rgba(10,18,32,0.10) !important; }
+  [class~="border-white/[0.16]"] { border-color: rgba(10,18,32,0.18) !important; }
+  [class~="border-white/10"]     { border-color: rgba(10,18,32,0.12) !important; }
+  [class~="border-white/12"]     { border-color: rgba(10,18,32,0.14) !important; }
+  [class~="border-white/20"]     { border-color: rgba(10,18,32,0.20) !important; }
+  [class~="border-white/30"]     { border-color: rgba(10,18,32,0.28) !important; }
+  [class~="hover:border-white/30"]:hover { border-color: rgba(10,18,32,0.28) !important; }
+  [class~="hover:border-white/40"]:hover { border-color: rgba(10,18,32,0.36) !important; }
+
+  [class~="text-white"]     { color: var(--text-primary) !important; }
+  [class~="text-white/20"]  { color: rgba(10,18,32,0.35) !important; }
+  [class~="text-white/45"]  { color: rgba(10,18,32,0.55) !important; }
+  [class~="text-white/80"]  { color: rgba(10,18,32,0.82) !important; }
+  [class~="placeholder:text-white/20"]::placeholder { color: rgba(10,18,32,0.35) !important; }
+
+  /* ---- Brand accent #90D1F1 → deeper ink-blue ------------------ */
+  [class~="text-[#90D1F1]"]       { color: #0E7FB8 !important; }
+  [class~="text-[#90D1F1]/50"]    { color: rgba(14,127,184,0.72) !important; }
+  [class~="hover:text-[#90D1F1]"]:hover { color: #0E7FB8 !important; }
+  [class~="hover:text-[#b0e0f8]"]:hover { color: #0B6590 !important; }
+  [class~="group-hover:text-[#90D1F1]"]:where(:hover, .group:hover *) { color: #0E7FB8 !important; }
+
+  [class~="bg-[#90D1F1]"]         { background-color: #0E7FB8 !important; }
+  [class~="bg-[#90D1F1]/10"]      { background-color: rgba(14,127,184,0.14) !important; }
+  [class~="bg-[#90D1F1]/20"]      { background-color: rgba(14,127,184,0.22) !important; }
+  [class~="bg-[#90D1F1]/[0.03]"]  { background-color: rgba(14,127,184,0.05) !important; }
+  [class~="hover:bg-[#a8ddf5]"]:hover  { background-color: #0B6590 !important; }
+  [class~="hover:bg-[#90D1F1]/10"]:hover { background-color: rgba(14,127,184,0.20) !important; }
+  [class~="hover:bg-[#90D1F1]/20"]:hover { background-color: rgba(14,127,184,0.32) !important; }
+
+  [class~="border-[#90D1F1]/20"]  { border-color: rgba(14,127,184,0.28) !important; }
+  [class~="border-[#90D1F1]/30"]  { border-color: rgba(14,127,184,0.38) !important; }
+  [class~="border-[#90D1F1]/40"]  { border-color: rgba(14,127,184,0.48) !important; }
+  [class~="hover:border-[#90D1F1]/30"]:hover { border-color: rgba(14,127,184,0.38) !important; }
+  [class~="hover:border-[#90D1F1]/40"]:hover { border-color: rgba(14,127,184,0.48) !important; }
+  [class~="focus:border-[#90D1F1]/30"]:focus { border-color: rgba(14,127,184,0.38) !important; }
+
+  [class~="via-[#90D1F1]/20"]     { --tw-gradient-via: rgba(14,127,184,0.24) !important; }
+
+  /* ---- Logo brightness correction in light mode ---------------- */
+  [class~="brightness-110"] { filter: brightness(0.85) !important; }
+
+  /* ---- Alternate near-white/near-black literals ---------------- */
+  /* Hero/ProblemScroll use slightly different hex values; map them
+     to the same theme tokens so light mode stays consistent.     */
+  [class~="text-[#F4F6F9]"]        { color: var(--text-primary) !important; }
+  [class~="bg-[#F4F6F9]"]          { background-color: var(--text-primary) !important; }
+  [class~="hover:bg-[#F4F6F9]"]:hover { background-color: var(--text-primary) !important; }
+  [class~="text-[#05080C]"]        { color: var(--bg) !important; }
+  [class~="bg-[#05080C]"]          { background-color: var(--bg) !important; }
+
+  /* White-pure utility variants (no alpha) */
+  [class~="bg-white"]              { background-color: var(--text-primary) !important; }
+  [class~="hover:bg-white"]:hover  { background-color: var(--text-primary) !important; }
+  [class~="hover:text-white"]:hover { color: var(--text-primary) !important; }
+
+  /* Accent-2 lime (#C8F8A9) → deeper green so it reads on white */
+  [class~="text-[#C8F8A9]"]        { color: var(--accent-2) !important; }
+  [class~="bg-[#C8F8A9]"]          { background-color: var(--accent-2) !important; }
+
+  /* ---- Eyebrow + accent-tinted rgba text variants --------------- */
+  /* Dark-mode palette uses rgba(144,209,241,…) (blue) and
+     rgba(200,248,169,…) (lime) for subtle eyebrows and shadows.
+     Map the ones we ship to readable deep counterparts.          */
+  [class~="text-[rgba(144,209,241,0.4)]"]  { color: rgba(14,127,184,0.85) !important; }
+  [class~="text-[rgba(144,209,241,0.5)]"]  { color: rgba(14,127,184,0.90) !important; }
+  [class~="text-[rgba(144,209,241,0.7)]"]  { color: rgba(14,127,184,0.95) !important; }
+  [class~="text-[rgba(200,248,169,0.7)]"]  { color: rgba(92,166,54,0.95) !important; }
+  [class~="text-[rgba(200,248,169,0.5)]"]  { color: rgba(92,166,54,0.90) !important; }
+  [class~="bg-[rgba(144,209,241,0.04)]"]   { background-color: rgba(14,127,184,0.06) !important; }
+}
+
+/* --- Hero headline: solid type + animated shine sweep ----------- */
+/* We avoid `background-clip: text` entirely because SplitText's
+   per-char wrappers can clip glyph ascenders/descenders. Instead,
+   text renders as a solid color and a pseudo-element sweeps a
+   linear highlight across the headline using mix-blend-mode. */
+.hero-gradient-text {
+  position: relative;
+  color: var(--text-primary);
+  overflow: visible !important;
+  isolation: isolate;
+}
+.hero-gradient-text::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    var(--accent-1) 50%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.85;
+  animation: heroShine 6s ease-in-out infinite;
+}
+html[data-theme="light"] .hero-gradient-text::after {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+.hero-gradient-text .reveal-char,
+.hero-gradient-text .reveal-word,
+.hero-gradient-text .reveal-line,
+.hero-gradient-text > div,
+.hero-gradient-text span {
+  color: inherit;
+  overflow: visible !important;
+}
+@keyframes heroShine {
+  0%, 100% { background-position: 100% 50%; }
+  50%      { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-gradient-text::after { animation: none; }
+}
+
+/* --- Header glass chrome: reacts to --header-bg token ---------- */
+
+.header-shell {
+  box-shadow: var(--header-shadow);
+}
+
+.header-icon-btn {
+  border-color: var(--border);
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+.header-icon-btn:hover {
+  color: var(--accent-1);
+  border-color: color-mix(in srgb, var(--accent-1) 40%, transparent);
+  background: color-mix(in srgb, var(--accent-1) 10%, transparent);
+}
+
+/* Logo gets a subtle white halo in dark; none in light. */
+html[data-theme="dark"] .header-logo {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.12)) brightness(1.1);
+}
+html[data-theme="light"] .header-logo {
+  filter: none;
+}
+
+/* --- Smooth transition on swap --------------------------------- */
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --theme-transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }

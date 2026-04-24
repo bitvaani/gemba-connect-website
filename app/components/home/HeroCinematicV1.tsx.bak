@@ -1,0 +1,517 @@
+"use client";
+
+import { useRef, useMemo, useEffect, Suspense } from "react";
+import Link from "next/link";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Environment, Float, Line } from "@react-three/drei";
+import { motion, useScroll, useTransform, useSpring, MotionValue } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import * as THREE from "three";
+
+/* ═══════════════════════════════════════════════════════════════════════
+   GEMBA CONNECT — 2026 CINEMATIC HERO
+   Fragmented industrial modules → unified intelligence network.
+   Scroll drives the entire scene + text choreography.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const ACCENT = "#90D1F1";        // muted cyan
+const ACCENT_WARM = "#C8F8A9";   // restrained green
+const STEEL = "#4B6478";         // steel blue
+
+/* ────────────────────────────────────────────────────────────────────────
+   SCENE — 3D environment
+   ──────────────────────────────────────────────────────────────────────── */
+
+function Core({ progress }: { progress: React.MutableRefObject<number> }) {
+  const inner = useRef<THREE.Mesh>(null);
+  const outer = useRef<THREE.Mesh>(null);
+  const glow = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    const p = progress.current;
+    const t = state.clock.elapsedTime;
+    if (inner.current) {
+      inner.current.rotation.x = t * 0.08;
+      inner.current.rotation.y = t * 0.12;
+      const s = 0.6 + p * 0.5;
+      inner.current.scale.setScalar(s);
+      const mat = inner.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = 0.4 + p * 1.6 + Math.sin(t * 1.8) * 0.1 * p;
+    }
+    if (outer.current) {
+      outer.current.rotation.y = -t * 0.06;
+      outer.current.rotation.z = t * 0.04;
+      const s = 0.9 + p * 0.8;
+      outer.current.scale.setScalar(s);
+      const mat = outer.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.08 + p * 0.35;
+    }
+    if (glow.current) {
+      const s = 1.2 + p * 1.4 + Math.sin(t * 1.5) * 0.05;
+      glow.current.scale.setScalar(s);
+      const mat = glow.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = p * 0.18;
+    }
+  });
+
+  return (
+    <group>
+      {/* Halo */}
+      <mesh ref={glow}>
+        <sphereGeometry args={[1, 32, 32]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {/* Wireframe shell */}
+      <mesh ref={outer}>
+        <icosahedronGeometry args={[1.4, 1]} />
+        <meshBasicMaterial color={ACCENT} wireframe transparent opacity={0.08} />
+      </mesh>
+      {/* Inner solid core */}
+      <mesh ref={inner}>
+        <icosahedronGeometry args={[0.55, 2]} />
+        <meshStandardMaterial
+          color="#0f141b"
+          emissive={ACCENT}
+          emissiveIntensity={0.4}
+          metalness={0.9}
+          roughness={0.15}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+type ModuleSpec = {
+  scatter: [number, number, number];
+  orbit: [number, number, number];
+  shape: "box" | "oct" | "tetra" | "torus" | "cyl";
+  scale: number;
+  hue: string;
+};
+
+const MODULES: ModuleSpec[] = [
+  { scatter: [-5.2, 1.8, -3.0], orbit: [-2.8, 0.9, 0.2], shape: "oct", scale: 0.38, hue: ACCENT },
+  { scatter: [4.6, -2.1, -4.5], orbit: [2.8, -0.6, -0.3], shape: "box", scale: 0.34, hue: STEEL },
+  { scatter: [-4.0, -2.6, 2.1], orbit: [-1.9, -1.3, 1.6], shape: "tetra", scale: 0.36, hue: ACCENT },
+  { scatter: [5.0, 2.3, 1.8], orbit: [2.1, 1.3, 1.4], shape: "torus", scale: 0.32, hue: ACCENT_WARM },
+  { scatter: [-6.1, 0.3, 3.2], orbit: [-2.4, 0.2, -1.7], shape: "cyl", scale: 0.3, hue: STEEL },
+  { scatter: [5.8, -0.6, 3.5], orbit: [2.5, 0.4, -1.5], shape: "oct", scale: 0.32, hue: ACCENT },
+  { scatter: [-1.8, 3.4, -4.2], orbit: [0.2, 2.0, -0.9], shape: "box", scale: 0.28, hue: ACCENT_WARM },
+  { scatter: [1.5, -3.6, -3.8], orbit: [0.1, -2.0, 0.8], shape: "tetra", scale: 0.3, hue: ACCENT },
+];
+
+function Module({ spec, progress, index }: { spec: ModuleSpec; progress: React.MutableRefObject<number>; index: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const orbitSpeed = useMemo(() => 0.12 + (index % 3) * 0.04, [index]);
+  const phase = useMemo(() => index * 0.9, [index]);
+
+  useFrame((state) => {
+    const p = progress.current;
+    const t = state.clock.elapsedTime;
+    if (!ref.current) return;
+
+    // Lerp from scatter to orbit position
+    const sx = spec.scatter[0], sy = spec.scatter[1], sz = spec.scatter[2];
+    const ox = spec.orbit[0], oy = spec.orbit[1], oz = spec.orbit[2];
+
+    // Orbital rotation once converged
+    const angle = t * orbitSpeed + phase;
+    const orbitR = Math.hypot(ox, oz);
+    const finalX = Math.cos(angle) * orbitR;
+    const finalZ = Math.sin(angle) * orbitR;
+    const finalY = oy + Math.sin(t * 0.5 + phase) * 0.1;
+
+    ref.current.position.x = sx + (finalX - sx) * p;
+    ref.current.position.y = sy + (finalY - sy) * p;
+    ref.current.position.z = sz + (finalZ - sz) * p;
+
+    // Subtle self-rotation
+    ref.current.rotation.x = t * 0.15 + phase;
+    ref.current.rotation.y = t * 0.1 + phase;
+
+    const mat = ref.current.material as THREE.MeshStandardMaterial;
+    mat.emissiveIntensity = 0.15 + p * 0.5;
+  });
+
+  const geo = useMemo(() => {
+    switch (spec.shape) {
+      case "box": return <boxGeometry args={[spec.scale * 1.6, spec.scale * 1.6, spec.scale * 1.6]} />;
+      case "oct": return <octahedronGeometry args={[spec.scale, 0]} />;
+      case "tetra": return <tetrahedronGeometry args={[spec.scale * 1.2, 0]} />;
+      case "torus": return <torusGeometry args={[spec.scale, spec.scale * 0.22, 16, 48]} />;
+      case "cyl": return <cylinderGeometry args={[spec.scale * 0.7, spec.scale * 0.7, spec.scale * 1.6, 24]} />;
+    }
+  }, [spec]);
+
+  return (
+    <Float speed={0.6} rotationIntensity={0.15} floatIntensity={0.25}>
+      <mesh ref={ref} position={spec.scatter}>
+        {geo}
+        <meshStandardMaterial
+          color="#0c1117"
+          emissive={spec.hue}
+          emissiveIntensity={0.15}
+          metalness={0.85}
+          roughness={0.25}
+        />
+      </mesh>
+    </Float>
+  );
+}
+
+function Conduits({ progress }: { progress: React.MutableRefObject<number> }) {
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    const p = progress.current;
+    const t = state.clock.elapsedTime;
+    if (!groupRef.current) return;
+    groupRef.current.children.forEach((line, i) => {
+      const mat = (line as THREE.Line).material as THREE.LineBasicMaterial;
+      // Pulse wave along lines when unified
+      const pulse = Math.sin(t * 1.4 - i * 0.7) * 0.5 + 0.5;
+      mat.opacity = p * (0.15 + pulse * 0.35);
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {MODULES.map((spec, i) => {
+        // Line from module orbit position to origin core — fades in with progress
+        return (
+          <Line
+            key={i}
+            points={[
+              [spec.orbit[0], spec.orbit[1], spec.orbit[2]],
+              [0, 0, 0],
+            ]}
+            color={spec.hue}
+            lineWidth={0.7}
+            transparent
+            opacity={0}
+          />
+        );
+      })}
+    </group>
+  );
+}
+
+function GridPlanes({ progress }: { progress: React.MutableRefObject<number> }) {
+  const g1 = useRef<THREE.GridHelper>(null);
+  const g2 = useRef<THREE.GridHelper>(null);
+  useFrame((state) => {
+    const p = progress.current;
+    const t = state.clock.elapsedTime;
+    [g1, g2].forEach((ref, i) => {
+      if (!ref.current) return;
+      ref.current.rotation.z = t * 0.015 * (i === 0 ? 1 : -1);
+      const mat = ref.current.material as THREE.LineBasicMaterial | THREE.LineBasicMaterial[];
+      const apply = (m: THREE.LineBasicMaterial) => {
+        m.transparent = true;
+        m.opacity = 0.05 + p * 0.12;
+      };
+      if (Array.isArray(mat)) mat.forEach(apply); else apply(mat);
+      void t;
+    });
+  });
+  return (
+    <group>
+      <gridHelper ref={g1} args={[30, 30, STEEL, STEEL]} position={[0, -4, 0]} />
+      <gridHelper ref={g2} args={[40, 20, STEEL, STEEL]} position={[0, 4.5, -6]} rotation={[Math.PI / 2, 0, 0]} />
+    </group>
+  );
+}
+
+function CameraRig({ progress }: { progress: React.MutableRefObject<number> }) {
+  useFrame((state) => {
+    const p = progress.current;
+    const t = state.clock.elapsedTime;
+    const cam = state.camera;
+    // Gentle drift + pull-in on progress
+    const targetZ = 9 - p * 2.5;
+    const targetY = 0.4 + Math.sin(t * 0.18) * 0.25;
+    const targetX = Math.sin(t * 0.12) * 0.5;
+    cam.position.x += (targetX - cam.position.x) * 0.02;
+    cam.position.y += (targetY - cam.position.y) * 0.02;
+    cam.position.z += (targetZ - cam.position.z) * 0.02;
+    cam.lookAt(0, 0, 0);
+  });
+  return null;
+}
+
+function Scene({ progress }: { progress: React.MutableRefObject<number> }) {
+  return (
+    <>
+      <color attach="background" args={["#06090d"]} />
+      <fog attach="fog" args={["#06090d", 6, 22]} />
+      <ambientLight intensity={0.25} />
+      <directionalLight position={[4, 6, 5]} intensity={0.5} color={ACCENT} />
+      <directionalLight position={[-6, -2, -4]} intensity={0.3} color={STEEL} />
+      <pointLight position={[0, 0, 0]} intensity={1.5} color={ACCENT} distance={6} />
+
+      <Suspense fallback={null}>
+        <Environment preset="city" environmentIntensity={0.25} />
+      </Suspense>
+
+      <GridPlanes progress={progress} />
+      <Core progress={progress} />
+      <Conduits progress={progress} />
+      {MODULES.map((spec, i) => (
+        <Module key={i} spec={spec} progress={progress} index={i} />
+      ))}
+      <CameraRig progress={progress} />
+    </>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   TEXT CHOREOGRAPHY
+   ──────────────────────────────────────────────────────────────────────── */
+
+function MaskedLine({
+  children,
+  progress,
+  range,
+  delay = 0,
+  depth = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  progress: MotionValue<number>;
+  range: [number, number];
+  delay?: number;
+  depth?: number;
+  className?: string;
+}) {
+  const [a, b] = range;
+  const opacity = useTransform(progress, [a, a + 0.04 + delay, b - 0.06, b], [0, 1, 1, 0.85]);
+  const y = useTransform(progress, [a, a + 0.1 + delay, b], [40 + depth * 20, 0, -depth * 12]);
+  const clipA = useTransform(progress, [a, a + 0.12 + delay], ["inset(0 100% 0 0)", "inset(0 0% 0 0)"]);
+  const blur = useTransform(progress, [a, a + 0.08 + delay], ["blur(12px)", "blur(0px)"]);
+  return (
+    <motion.div
+      style={{ opacity, y, clipPath: clipA, filter: blur }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   HERO
+   ──────────────────────────────────────────────────────────────────────── */
+
+export default function Hero() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  // Smooth spring for text
+  const smooth = useSpring(scrollYProgress, { stiffness: 80, damping: 24, mass: 0.6 });
+
+  // Feed 3D scene (0→1 that tracks convergence phase)
+  // scene convergence mainly happens between 0.15 and 0.7
+  const sceneProgress = useTransform(smooth, [0.0, 0.2, 0.75, 1], [0, 0.1, 0.95, 1]);
+  useEffect(() => {
+    const unsub = sceneProgress.on("change", (v) => {
+      progressRef.current = v;
+    });
+    return () => unsub();
+  }, [sceneProgress]);
+
+  // Subheadline / CTA opacities
+  const subOpacity = useTransform(smooth, [0.55, 0.7, 0.92, 1], [0, 1, 1, 0.9]);
+  const ctaOpacity = useTransform(smooth, [0.78, 0.88, 1], [0, 1, 1]);
+  const ctaY = useTransform(smooth, [0.78, 0.9], [24, 0]);
+  const supportOpacity = useTransform(smooth, [0.42, 0.55, 0.78, 0.9], [0, 1, 1, 0]);
+
+  // Vignette intensifies then relaxes
+  const vignette = useTransform(smooth, [0, 0.4, 1], [0.9, 0.55, 0.4]);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative w-full"
+      style={{ height: "520vh" }}
+    >
+      {/* Sticky stage */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#06090d]">
+        {/* 3D Canvas */}
+        <div className="absolute inset-0">
+          <Canvas
+            camera={{ position: [0, 0.4, 9], fov: 38 }}
+            dpr={[1, 2]}
+            gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          >
+            <Scene progress={progressRef} />
+          </Canvas>
+        </div>
+
+        {/* Vignette */}
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, transparent 0%, transparent 45%, rgba(6,9,13,0.85) 100%)",
+            opacity: vignette,
+          }}
+        />
+
+        {/* Scanline / noise atmosphere */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(0deg, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 3px)",
+          }}
+        />
+
+        {/* Top marker line */}
+        <div className="absolute left-0 right-0 top-28 mx-auto flex max-w-[1400px] items-center gap-4 px-10">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-white/40">
+            Operational Intelligence / 2026
+          </span>
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+        </div>
+
+        {/* TEXT LAYER */}
+        <div className="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-center px-6 md:px-10">
+          <div className="max-w-[900px]">
+            {/* Eyebrow */}
+            <MaskedLine
+              progress={smooth}
+              range={[0.02, 1]}
+              depth={-1}
+              className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.36em] text-[color:var(--accent)]"
+            >
+              <span
+                className="inline-block h-[6px] w-[6px] rounded-full"
+                style={{ backgroundColor: ACCENT, boxShadow: `0 0 12px ${ACCENT}` }}
+              />
+              <span style={{ color: ACCENT }}>Gemba Connect</span>
+            </MaskedLine>
+
+            {/* Headline line 1 */}
+            <MaskedLine
+              progress={smooth}
+              range={[0.12, 1]}
+              depth={2}
+              className="font-[system-ui] text-[clamp(2.6rem,6.2vw,5.4rem)] font-light leading-[1.02] tracking-[-0.025em] text-[#F5F7FA]"
+            >
+              Where AI Powers
+            </MaskedLine>
+
+            {/* Headline line 2 */}
+            <MaskedLine
+              progress={smooth}
+              range={[0.22, 1]}
+              depth={3}
+              delay={0.02}
+              className="font-[system-ui] text-[clamp(2.6rem,6.2vw,5.4rem)] font-light leading-[1.02] tracking-[-0.025em] text-[#F5F7FA]"
+            >
+              <span className="italic font-extralight" style={{ color: ACCENT }}>
+                Operations
+              </span>
+              <span className="text-white/40">.</span>
+            </MaskedLine>
+
+            {/* Headline line 3 — reveals as system unifies */}
+            <MaskedLine
+              progress={smooth}
+              range={[0.34, 1]}
+              depth={1}
+              delay={0.04}
+              className="mt-4 max-w-[820px] font-[system-ui] text-[clamp(1.1rem,1.8vw,1.6rem)] font-light leading-[1.35] tracking-[-0.01em] text-[#F5F7FA]/85"
+            >
+              Unifying{" "}
+              <span className="text-white">People</span>,{" "}
+              <span className="text-white">Processes</span> &{" "}
+              <span className="text-white">Technology</span>.
+            </MaskedLine>
+
+            {/* Support line */}
+            <motion.div
+              style={{ opacity: supportOpacity }}
+              className="mt-10 flex items-center gap-3"
+            >
+              <span className="h-px w-10 bg-white/25" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.32em] text-white/55">
+                This is where we take over
+              </span>
+            </motion.div>
+
+            {/* Subheadline */}
+            <motion.p
+              style={{ opacity: subOpacity }}
+              className="mt-8 max-w-[620px] text-[0.98rem] leading-[1.65] text-[rgba(245,247,250,0.6)]"
+            >
+              Companies lose{" "}
+              <span className="text-white/90">20–30% of their revenue</span>{" "}
+              annually to inefficiencies from manual workflows and disconnected
+              processes.
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              style={{ opacity: ctaOpacity, y: ctaY }}
+              className="mt-10 flex flex-wrap items-center gap-4"
+            >
+              <Link
+                href="/contact"
+                className="group inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-medium text-white backdrop-blur-xl transition hover:border-white/30 hover:bg-white/[0.08]"
+                style={{ boxShadow: `inset 0 0 0 1px rgba(144,209,241,0.08)` }}
+              >
+                <span>Request a briefing</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/platform"
+                className="inline-flex items-center gap-2 text-sm text-white/65 transition hover:text-white"
+              >
+                <span
+                  className="inline-block h-[6px] w-[6px] rounded-full"
+                  style={{ backgroundColor: ACCENT_WARM, boxShadow: `0 0 10px ${ACCENT_WARM}` }}
+                />
+                Explore the platform
+              </Link>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Bottom HUD */}
+        <div className="pointer-events-none absolute bottom-8 left-0 right-0 mx-auto flex max-w-[1400px] items-end justify-between px-10 font-mono text-[10px] uppercase tracking-[0.32em] text-white/35">
+          <div className="flex flex-col gap-1">
+            <span className="text-white/50">Phase</span>
+            <PhaseReadout progress={smooth} />
+          </div>
+          <div className="flex items-center gap-3">
+            <span>Scroll</span>
+            <div className="h-[1px] w-16 bg-white/20 relative overflow-hidden">
+              <motion.div
+                className="absolute inset-y-0 left-0 bg-white/70"
+                style={{ width: useTransform(smooth, [0, 1], ["0%", "100%"]) }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PhaseReadout({ progress }: { progress: MotionValue<number> }) {
+  const label = useTransform<number, string>(progress, (v) => {
+    if (v < 0.15) return "01 · Fragmented";
+    if (v < 0.35) return "02 · Self-organizing";
+    if (v < 0.6) return "03 · Connecting";
+    if (v < 0.85) return "04 · Signal flow";
+    return "05 · Unified";
+  });
+  return <motion.span className="text-white/65">{label as unknown as MotionValue<string>}</motion.span>;
+}
