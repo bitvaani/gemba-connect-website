@@ -21,6 +21,10 @@ if (typeof window !== "undefined") {
   if (!CustomEase.get("brand-in")) {
     CustomEase.create("brand-in", "0.76, 0, 0.24, 1");
   }
+  // back.out equivalents — avoids Framer Motion 12 easing validator collision
+  if (!CustomEase.get("bounce-out")) {
+    CustomEase.create("bounce-out", "M0,0 C0.34,1.56 0.64,1 1,1");
+  }
 }
 
 export { gsap, ScrollTrigger, SplitText, CustomEase };

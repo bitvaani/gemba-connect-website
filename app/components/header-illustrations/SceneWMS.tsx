@@ -37,11 +37,14 @@ export default function SceneWMS() {
       const boxInBin = q("[data-el='box-placed']");
       const skuChip = q("[data-el='sku-chip']");
       const conveyorDashes = q("[data-el='conveyor-dashes']");
+      const queueA = q("[data-el='queue-box-a']");
+      const queueB = q("[data-el='queue-box-b']");
 
       // Initial state
       gsap.set(box, { opacity: 0 });
       gsap.set(boxInBin, { opacity: 0, scale: 0.6, transformOrigin: "50% 100%" });
       gsap.set(skuChip, { opacity: 0, y: 4 });
+      gsap.set([queueA, queueB], { x: 0, opacity: 1 });
       // Carriage + box start at the left of the belt (scene-x = 70).
       // Set via GSAP so it owns the transform matrix; the inline
       // transform="translate(70 0)" is only a visual fallback for
@@ -75,27 +78,37 @@ export default function SceneWMS() {
         .to(lift,  { y: 0, duration: 0.5 }, 0.6)                         // raise
         .to(cable, { attr: { height: CABLE_REST }, duration: 0.5 }, 0.6)
 
+        // ── Queue advances one slot (belt flows right→left) ──
+        // Both boxes shift by the SAME amount (−34 px pitch) so they
+        // travel in lockstep — uniform speed, no visual slip.
+        .to([queueA, queueB], { x: -34, duration: 0.4, ease: "power2.out" }, 0.55)
+        // Hide the queue briefly, take over the pick-zone slot with
+        // boxOnConveyor, then teleport the queue back to home and fade
+        // both in — representing a fresh queue entering from upstream.
+        .to([queueA, queueB], { opacity: 0, duration: 0.08 }, 0.92)
+        .set(boxOnConveyor, { opacity: 1 }, 0.96)
+        .set([queueA, queueB], { x: 0 }, 1.0)
+        .to([queueA, queueB], { opacity: 1, duration: 0.2 }, 1.02)
+
         // ── Travel right ──────────────────────────────────
-        .to(carriage, { x: 226, duration: 0.9 }, 1.15)
+        .to(carriage, { x: 226, duration: 0.9 }, 1.3)
 
         // ── Place into bin ────────────────────────────────
-        .to(lift,  { y: 30, duration: 0.45 }, 2.05)
-        .to(cable, { attr: { height: CABLE_REST + 30 }, duration: 0.45 }, 2.05)
-        .to(box,   { opacity: 0, duration: 0.01 }, 2.48)
-        .to(boxInBin, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 2.48)
+        .to(lift,  { y: 30, duration: 0.45 }, 2.2)
+        .to(cable, { attr: { height: CABLE_REST + 30 }, duration: 0.45 }, 2.2)
+        .to(box,   { opacity: 0, duration: 0.01 }, 2.63)
+        .to(boxInBin, { opacity: 1, scale: 1, duration: 0.3, ease: "bounce-out" }, 2.63)
 
         // ── Retract + return to pickup ────────────────────
-        .to(lift,  { y: 0, duration: 0.4 }, 2.95)
-        .to(cable, { attr: { height: CABLE_REST }, duration: 0.4 }, 2.95)
+        .to(lift,  { y: 0, duration: 0.4 }, 3.1)
+        .to(cable, { attr: { height: CABLE_REST }, duration: 0.4 }, 3.1)
 
         // ── SKU stamp (after gripper has cleared the bin) ─
-        .to(skuChip, { opacity: 1, y: 0, duration: 0.25 }, 3.4)
-        .to(skuChip, { opacity: 0, duration: 0.3 }, 4.2)
+        .to(skuChip, { opacity: 1, y: 0, duration: 0.25 }, 3.55)
+        .to(skuChip, { opacity: 0, duration: 0.3 }, 4.35)
 
-        .to(carriage, { x: 70, duration: 0.8 }, 3.4)
-        .to(boxInBin, { opacity: 0, duration: 0.3 }, 4.4)
-        // A fresh box is ready under the gripper for the next loop
-        .set(boxOnConveyor, { opacity: 1 }, 4.5);
+        .to(carriage, { x: 70, duration: 0.8 }, 3.55)
+        .to(boxInBin, { opacity: 0, duration: 0.3 }, 4.55);
 
     }, root);
 
@@ -127,19 +140,16 @@ export default function SceneWMS() {
       {/* Floor shadow */}
       <ellipse cx="160" cy="240" rx="120" ry="5" fill="var(--text-primary)" opacity="0.06" />
 
-      {/* ── Shelf (right side) ─────────────────────────────── */}
-      <g stroke="var(--text-primary)" strokeOpacity="0.7" strokeWidth="1.5" fill="none" strokeLinecap="round">
-        {/* uprights */}
-        <line x1="200" y1="70"  x2="200" y2="220" />
-        <line x1="296" y1="70"  x2="296" y2="220" />
-        {/* shelves */}
-        <line x1="196" y1="70"  x2="300" y2="70"  />
-        <line x1="196" y1="125" x2="300" y2="125" />
-        <line x1="196" y1="180" x2="300" y2="180" />
-        <line x1="196" y1="220" x2="300" y2="220" />
+      {/* ── Shelf (right side) — clean rectangular rack ────── */}
+      <g stroke="var(--text-primary)" strokeOpacity="0.7" strokeWidth="1.5" fill="none">
+        {/* outer frame */}
+        <rect x="200" y="70" width="96" height="150" />
+        {/* inner shelves */}
+        <line x1="200" y1="125" x2="296" y2="125" />
+        <line x1="200" y1="180" x2="296" y2="180" />
         {/* feet */}
-        <line x1="196" y1="225" x2="204" y2="220" />
-        <line x1="292" y1="225" x2="300" y2="220" />
+        <line x1="200" y1="220" x2="196" y2="225" strokeLinecap="round" />
+        <line x1="296" y1="220" x2="300" y2="225" strokeLinecap="round" />
       </g>
 
       {/* Pre-filled bins (static decoration) */}
@@ -157,7 +167,8 @@ export default function SceneWMS() {
 
       {/* Placed box target (centered inside the middle-left bin) */}
       <g data-el="box-placed">
-        <rect x="212" y="143" width="28" height="24" rx="2.5" fill="url(#wms-box)" />
+        <rect x="212" y="143" width="28" height="24" rx="2.5"
+              fill="var(--accent-1)" fillOpacity="0.95" />
         <line x1="212" y1="155" x2="240" y2="155"
               stroke="white" strokeOpacity="0.5" strokeWidth="1" />
       </g>
@@ -215,7 +226,8 @@ export default function SceneWMS() {
 
           {/* carried box (hidden until pick) */}
           <g data-el="box">
-            <rect x="-14" y="113" width="28" height="24" rx="2.5" fill="url(#wms-box)" />
+            <rect x="-14" y="113" width="28" height="24" rx="2.5"
+                  fill="var(--accent-1)" fillOpacity="0.95" />
             <line x1="-14" y1="125" x2="14" y2="125"
                   stroke="white" strokeOpacity="0.5" strokeWidth="1" />
           </g>
@@ -223,6 +235,11 @@ export default function SceneWMS() {
       </g>
 
       {/* ── Conveyor (bottom-left) ─────────────────────────── */}
+      <defs>
+        <clipPath id="wms-belt-clip">
+          <rect x="30" y="196" width="130" height="18" />
+        </clipPath>
+      </defs>
       <g>
         {/* belt body */}
         <rect x="20" y="196" width="150" height="18" rx="3"
@@ -233,14 +250,17 @@ export default function SceneWMS() {
         <line x1="20"  y1="214" x2="170" y2="214"
               stroke="var(--text-primary)" strokeOpacity="0.45" strokeWidth="1.3" />
 
-        {/* scrolling dashes */}
-        <g data-el="conveyor-dashes">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <line key={i}
-                  x1={26 + i * 16} y1="205"
-                  x2={34 + i * 16} y2="205"
-                  stroke="var(--text-primary)" strokeOpacity="0.35" strokeWidth="1.4" strokeLinecap="round" />
-          ))}
+        {/* scrolling dashes — clipped to the belt interior so they
+            never spill past the end rollers */}
+        <g clipPath="url(#wms-belt-clip)">
+          <g data-el="conveyor-dashes">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <line key={i}
+                    x1={32 + i * 16} y1="205"
+                    x2={40 + i * 16} y2="205"
+                    stroke="var(--text-primary)" strokeOpacity="0.35" strokeWidth="1.4" strokeLinecap="round" />
+            ))}
+          </g>
         </g>
 
         {/* rollers */}
@@ -248,9 +268,28 @@ export default function SceneWMS() {
         <circle cx="168" cy="205" r="7" fill="var(--text-primary)" fillOpacity="0.35" />
       </g>
 
+      {/* Queue of 2 boxes upstream of the pick point (belt flows right→left).
+          Pitch = 34 (box 26 + 8 gap). On each pick the whole group slides
+          left by exactly one pitch so motion is perfectly uniform. */}
+      <g data-el="queue">
+        <g data-el="queue-box-a">
+          <rect x="104" y="173" width="26" height="24" rx="2.5"
+                fill="var(--accent-1)" fillOpacity="0.9" />
+          <line x1="104" y1="185" x2="130" y2="185"
+                stroke="white" strokeOpacity="0.55" strokeWidth="1" />
+        </g>
+        <g data-el="queue-box-b">
+          <rect x="138" y="173" width="26" height="24" rx="2.5"
+                fill="var(--accent-1)" fillOpacity="0.85" />
+          <line x1="138" y1="185" x2="164" y2="185"
+                stroke="white" strokeOpacity="0.5" strokeWidth="1" />
+        </g>
+      </g>
+
       {/* Box waiting on conveyor at x=70 (matches carriage start) */}
       <g data-el="box-conveyor" transform="translate(70 0)">
-        <rect x="-14" y="173" width="28" height="24" rx="2.5" fill="url(#wms-box)" />
+        <rect x="-14" y="173" width="28" height="24" rx="2.5"
+              fill="var(--accent-1)" fillOpacity="0.95" />
         <line x1="-14" y1="185" x2="14" y2="185"
               stroke="white" strokeOpacity="0.5" strokeWidth="1" />
       </g>

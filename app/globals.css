@@ -19,6 +19,20 @@
   --selection-fg: #F5F7FA;
   --header-bg: linear-gradient(90deg, rgba(16,22,32,0.95) 0%, rgba(12,18,28,0.92) 30%, rgba(10,14,22,0.90) 70%, rgba(12,18,28,0.92) 100%);
   --header-shadow: 0 20px 50px -20px rgba(0,0,0,0.55);
+
+  /* Grey scale */
+  --grey-50:  #F7F8FA;
+  --grey-100: #EBEDF2;
+  --grey-200: #D1D5DE;
+  --grey-300: #A8AEBF;
+  --grey-400: #7E869A;
+  --grey-500: #5C6478;
+  --grey-600: #454D5F;
+  --grey-700: #333A4A;
+  --grey-800: #232836;
+  --grey-900: #161A24;
+  --grey-950: #0C0E14;
+
   color-scheme: dark;
 }
 
@@ -39,6 +53,20 @@
   --selection-fg: #0A1220;
   --header-bg: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(247,249,252,0.90) 30%, rgba(241,245,250,0.88) 70%, rgba(247,249,252,0.90) 100%);
   --header-shadow: 0 16px 40px -20px rgba(10,18,32,0.18);
+
+  /* Grey scale */
+  --grey-50:  #F9FAFB;
+  --grey-100: #F3F4F6;
+  --grey-200: #E5E7EB;
+  --grey-300: #D1D5DB;
+  --grey-400: #9CA3AF;
+  --grey-500: #6B7280;
+  --grey-600: #4B5563;
+  --grey-700: #374151;
+  --grey-800: #1F2937;
+  --grey-900: #111827;
+  --grey-950: #030712;
+
   color-scheme: light;
 }
 
@@ -54,6 +82,20 @@
   --color-accent-1: var(--accent-1);
   --color-accent-2: var(--accent-2);
   --color-glow: var(--glow);
+
+  /* Grey scale */
+  --color-grey-50:  var(--grey-50);
+  --color-grey-100: var(--grey-100);
+  --color-grey-200: var(--grey-200);
+  --color-grey-300: var(--grey-300);
+  --color-grey-400: var(--grey-400);
+  --color-grey-500: var(--grey-500);
+  --color-grey-600: var(--grey-600);
+  --color-grey-700: var(--grey-700);
+  --color-grey-800: var(--grey-800);
+  --color-grey-900: var(--grey-900);
+  --color-grey-950: var(--grey-950);
+
   --font-sans: "Inter Tight", system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, "JetBrains Mono", monospace;
 
@@ -88,6 +130,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: 0.005em;
 }
 
 ::selection {
@@ -167,6 +213,55 @@ html.lenis body {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════
+   Multilingual / i18n support
+   ═══════════════════════════════════════════════════════════ */
+
+/* Multilingual font stacks — system fonts covering non-Latin scripts */
+html[data-lang] body {
+  font-family:
+    "Inter Tight",
+    system-ui, -apple-system,
+    "Segoe UI",
+    "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari",
+    "Noto Sans Ethiopic",
+    sans-serif;
+}
+
+/* Text overflow protection for all translated content */
+html[data-lang] h1,
+html[data-lang] h2,
+html[data-lang] h3,
+html[data-lang] h4,
+html[data-lang] p {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* Scale down hero-sized text when translated — non-Latin scripts produce
+   longer strings and wider glyphs that overflow at 13vw font-size.       */
+html[data-lang] [id="hero-a"] h1 {
+  font-size: clamp(48px, 9vw, 160px) !important;
+  line-height: 0.92 !important;
+}
+
+/* Arabic-specific: slightly smaller for wide Arabic glyphs */
+html[data-lang="ar"] [id="hero-a"] h1 {
+  font-size: clamp(40px, 8vw, 140px) !important;
+}
+
+/* Hindi/Devanagari: taller ascenders need more line-height */
+html[data-lang="hi"] [id="hero-a"] h1 {
+  line-height: 1.0 !important;
+}
+
+/* Amharic: Ethiopic script needs more breathing room */
+html[data-lang="am"] [id="hero-a"] h1 {
+  font-size: clamp(40px, 8vw, 140px) !important;
+  line-height: 1.0 !important;
+}
+
 /* ═════════════════════════════════════════════════════════════
    MTS APP PAGE — scoped theme (activated inside .mts-theme)
    These Tailwind tokens are declared globally but the CSS vars
@@ -191,24 +286,26 @@ html.lenis body {
 }
 
 .mts-theme {
-  /* Dark (default) */
-  --mts-background: #000000;
-  --mts-foreground: #f5f5f5;
-  --mts-surface: #0a0a0a;
-  --mts-surface-2: #111111;
-  --mts-surface-3: #1a1a1a;
-  --mts-text-primary: #ffffff;
-  --mts-text-secondary: #a0a0a0;
-  --mts-text-muted: #666666;
-  --mts-accent: #0d7377;
-  --mts-accent-light: #14b8a6;
-  --mts-accent-deep: #0a5c5f;
-  --mts-border: #1e1e1e;
-  --mts-border-light: #333333;
-  --mts-phone-body: #1a1a2e;
-  --mts-phone-button: #2a2a3e;
-  --mts-card-shadow: rgba(0, 0, 0, 0.5);
-  --mts-glow: rgba(13, 115, 119, 0.15);
+  /* ── All MTS vars are aliases for the global design tokens. ──────────
+     They automatically inherit the correct value whenever the global
+     :root[data-theme] attribute changes — no duplication needed.      */
+  --mts-background:     var(--bg);
+  --mts-foreground:     var(--text-primary);
+  --mts-surface:        var(--surface);
+  --mts-surface-2:      var(--surface-2);
+  --mts-surface-3:      var(--surface-2);   /* no third tier in global; use surface-2 */
+  --mts-text-primary:   var(--text-primary);
+  --mts-text-secondary: var(--text-secondary);
+  --mts-text-muted:     var(--text-muted);
+  --mts-accent:         var(--accent-1);
+  --mts-accent-light:   var(--accent-1);
+  --mts-accent-deep:    var(--accent-1);
+  --mts-border:         var(--border);
+  --mts-border-light:   var(--border-strong);
+  --mts-phone-body:     var(--surface);
+  --mts-phone-button:   var(--surface-2);
+  --mts-glow:           var(--glow);
+  --mts-card-shadow:    rgba(0, 0, 0, 0.45);
 
   background: var(--mts-background);
   color: var(--mts-foreground);
@@ -216,46 +313,9 @@ html.lenis body {
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-.mts-theme[data-mts-theme="light"] {
-  --mts-background: #f8fafb;
-  --mts-foreground: #1a1a1a;
-  --mts-surface: #ffffff;
-  --mts-surface-2: #f0f4f5;
-  --mts-surface-3: #e8eef0;
-  --mts-text-primary: #1a2e1a;
-  --mts-text-secondary: #4a6a4a;
-  --mts-text-muted: #7a9a7a;
-  --mts-accent: #2d6b2e;
-  --mts-accent-light: #3d8b3e;
-  --mts-accent-deep: #1e5a1f;
-  --mts-border: #d4e0d4;
-  --mts-border-light: #bcd0bc;
-  --mts-phone-body: #1a2e1a;
-  --mts-phone-button: #2a3e2a;
-  --mts-card-shadow: rgba(45, 107, 46, 0.08);
-  --mts-glow: rgba(45, 107, 46, 0.1);
-}
-
-/* Bridge: MTS page follows the global `html[data-theme]` toggle
-   unless a local `data-mts-theme` override is set on the wrapper. */
-html[data-theme="light"] .mts-theme:not([data-mts-theme="dark"]) {
-  --mts-background: #f8fafb;
-  --mts-foreground: #1a1a1a;
-  --mts-surface: #ffffff;
-  --mts-surface-2: #f0f4f5;
-  --mts-surface-3: #e8eef0;
-  --mts-text-primary: #1a2e1a;
-  --mts-text-secondary: #4a6a4a;
-  --mts-text-muted: #7a9a7a;
-  --mts-accent: #2d6b2e;
-  --mts-accent-light: #3d8b3e;
-  --mts-accent-deep: #1e5a1f;
-  --mts-border: #d4e0d4;
-  --mts-border-light: #bcd0bc;
-  --mts-phone-body: #1a2e1a;
-  --mts-phone-button: #2a3e2a;
-  --mts-card-shadow: rgba(45, 107, 46, 0.08);
-  --mts-glow: rgba(45, 107, 46, 0.1);
+/* Light-mode tweak: soften shadows (global vars already handle everything else) */
+:root[data-theme="light"] .mts-theme {
+  --mts-card-shadow: rgba(10, 18, 32, 0.08);
 }
 
 .mts-theme ::selection {
@@ -264,10 +324,7 @@ html[data-theme="light"] .mts-theme:not([data-mts-theme="dark"]) {
 }
 
 .mts-theme .mts-gradient-text {
-  background: linear-gradient(135deg, var(--mts-accent-light), var(--mts-accent), var(--mts-accent-deep));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--accent-1);
 }
 
 .mts-theme .mts-font-tabular {
@@ -292,6 +349,18 @@ html[data-theme="light"] .mts-theme:not([data-mts-theme="dark"]) {
 .mts-theme .mts-animate-float { animation: mts-float 6s ease-in-out infinite; }
 .mts-theme .mts-animate-float-delayed { animation: mts-float 6s ease-in-out infinite; animation-delay: 2s; }
 .mts-theme .mts-animate-float-slow { animation: mts-float 8s ease-in-out infinite; animation-delay: 1s; }
+
+/* Global floating bounce — reusable outside MTS */
+@keyframes g-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+.animate-float-d0     { animation: g-float 6s ease-in-out infinite; }
+.animate-float-d1     { animation: g-float 6.5s ease-in-out infinite; animation-delay: 1s; }
+.animate-float-d2     { animation: g-float 7s ease-in-out infinite; animation-delay: 0.5s; }
+.animate-float-d3     { animation: g-float 6.5s ease-in-out infinite; animation-delay: 1.5s; }
+.animate-float-d4     { animation: g-float 7s ease-in-out infinite; animation-delay: 0.8s; }
+.animate-float-d5     { animation: g-float 6s ease-in-out infinite; animation-delay: 2s; }
 
 /* Marquee */
 @keyframes mts-marquee {
@@ -482,7 +551,19 @@ html[data-theme="light"] {
   [class~="text-[rgba(200,248,169,0.7)]"]  { color: rgba(92,166,54,0.95) !important; }
   [class~="text-[rgba(200,248,169,0.5)]"]  { color: rgba(92,166,54,0.90) !important; }
   [class~="bg-[rgba(144,209,241,0.04)]"]   { background-color: rgba(14,127,184,0.06) !important; }
+
 }
+
+/* ---- Logo theme switching ---------------------------------------- */
+/* Both hidden by default; exactly one is revealed per active theme   */
+.logo-for-dark,
+.logo-for-light                       { display: none !important; }
+
+/* Dark theme (default — no attribute, or data-theme="dark") */
+:root:not([data-theme="light"]) .logo-for-dark  { display: block !important; }
+
+/* Light theme */
+:root[data-theme="light"] .logo-for-light       { display: block !important; }
 
 /* --- Hero headline: solid type + animated shine sweep ----------- */
 /* We avoid `background-clip: text` entirely because SplitText's

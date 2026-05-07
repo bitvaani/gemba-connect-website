@@ -110,7 +110,7 @@ export default function ScenePTS() {
       tl.set([tracerDot, tracerRing], { x: lastX, y: lastY });
       tl.to(tracerDot, {
         opacity: 1, scale: 1,
-        duration: 0.3, ease: "back.out(2)",
+        duration: 0.3, ease: "bounce-out",
       }, 1.55);
       tl.to(tracerRing, {
         opacity: 0.5, scale: 1,
@@ -137,7 +137,7 @@ export default function ScenePTS() {
       // 6. BEST PRICE chip stamps in
       tl.to(bestChip, {
         opacity: 1, scale: 1,
-        duration: 0.4, ease: "back.out(2.2)",
+        duration: 0.4, ease: "bounce-out",
       }, 3.05);
 
       // Hold the state, then gracefully reset for next loop

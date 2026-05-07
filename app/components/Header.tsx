@@ -5,28 +5,31 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
+import { countryDropdownList } from "../data/countryDropdown";
+import { useTranslation } from "../hooks/useTranslation";
 import SceneWMS from "./header-illustrations/SceneWMS";
 import SceneCRM from "./header-illustrations/SceneCRM";
 import Scene3PL from "./header-illustrations/Scene3PL";
 import SceneQCS from "./header-illustrations/SceneQCS";
 import SceneMTS from "./header-illustrations/SceneMTS";
-import ScenePTS from "./header-illustrations/ScenePTS";
 import SceneFTS from "./header-illustrations/SceneFTS";
+import { CASE_STUDIES } from "../resources/case-studies/_data/caseStudies";
+import { BLOG_POSTS } from "../resources/blogs/_data/blogPosts";
 
 /* ── Data ──────────────────────────────────── */
 
-type SceneKey = "wms" | "crm" | "3pl" | "qcs" | "mts" | "pts" | "fts";
-type SubItem = { name: string; href: string; description?: string; image?: string; scene?: SceneKey; features?: string[] };
+type SceneKey = "wms" | "crm" | "3pl" | "qcs" | "mts" | "fts";
+type SubItem = { name: string; href: string; description?: string; image?: string; scene?: SceneKey; features?: string[]; latestCaseStudies?: boolean; latestBlogs?: boolean };
 type NavItem = { name: string; href: string; children?: SubItem[] };
 
 const navigation: NavItem[] = [
   {
     name: "Products",
-    href: "/erp-solutions",
+    href: "/products",
     children: [
       {
         name: "Warehouse Management System",
-        href: "/erp-solutions/wms",
+        href: "/products/warehouse-management",
         description:
           "AI-powered WMS that unifies inventory, picking, put-away and cycle counts across every site, bin, and SKU, in real time.",
         scene: "wms",
@@ -39,7 +42,7 @@ const navigation: NavItem[] = [
       },
       {
         name: "Customer Relationship Management",
-        href: "/erp-solutions/crm",
+        href: "/products/customer-relationship-management",
         description:
           "Manufacturing CRM that unifies your B2B pipeline, quoting, and order lifecycle, connecting front-office deals to factory execution.",
         scene: "crm",
@@ -52,7 +55,7 @@ const navigation: NavItem[] = [
       },
       {
         name: "3PL Solutions",
-        href: "/erp-solutions/3pl-solutions",
+        href: "/products/third-party-logistics",
         description:
           "Purpose-built 3PL platform: multi-tenant billing, SLA monitoring, branded portals, and real-time shipment visibility across every client.",
         scene: "3pl",
@@ -65,7 +68,7 @@ const navigation: NavItem[] = [
       },
       {
         name: "Quality Control System",
-        href: "/erp-solutions/qcs",
+        href: "/products/quality-control",
         description:
           "Digital QMS covering inspection checklists, non-conformance tracking, CAPA workflows, and ISO 9001 compliance, from paper to predictive in weeks.",
         scene: "qcs",
@@ -78,7 +81,7 @@ const navigation: NavItem[] = [
       },
       {
         name: "Maintenance Tracking System",
-        href: "/erp-solutions/mts",
+        href: "/products/maintenance-tracking",
         description:
           "Preventive and predictive CMMS: work orders, asset histories, spare parts, and IoT-ready condition monitoring to cut unplanned downtime.",
         scene: "mts",
@@ -90,21 +93,8 @@ const navigation: NavItem[] = [
         ],
       },
       {
-        name: "Price Tracking System",
-        href: "/erp-solutions/pts",
-        description:
-          "Competitive price intelligence: monitor competitor rates, track market trends, protect margins, and trigger dynamic pricing actions before the competition moves.",
-        scene: "pts",
-        features: [
-          "Competitor monitoring",
-          "Price history",
-          "Margin alerts",
-          "Dynamic pricing",
-        ],
-      },
-      {
         name: "Fleet Tracking System",
-        href: "/erp-solutions/fts",
+        href: "/products/fleet-tracking",
         description:
           "Live fleet visibility: GPS tracking, geofencing, driver behaviour, fuel analytics, and real-time ETAs to keep every vehicle, route, and delivery on the same page.",
         scene: "fts",
@@ -123,29 +113,30 @@ const navigation: NavItem[] = [
     children: [
       {
         name: "MTS App",
-        href: "/app/mts-app",
+        href: "/app/maintenance-tracking-system",
         description:
           "Mobile companion for the Maintenance Tracking System (MTS). Scan assets, log work orders, capture readings, attach photos, and close out PMs directly from the shop floor, online or offline.",
         image: "/MTS-Mobile.png",
       },
     ],
   },
-  { name: "Pricing", href: "/pricing" },
   {
     name: "Resources",
     href: "/resources",
     children: [
       {
-        name: "Blogs",
-        href: "/resources/blogs",
-        description:
-          "Expert articles on manufacturing ERP, Industry 4.0, AI in operations, lean management, and the practical playbooks used by plant leaders to modernize legacy systems.",
-      },
-      {
         name: "Case Studies",
         href: "/resources/case-studies",
         description:
           "In-depth customer stories with measurable outcomes like OEE gains, inventory accuracy, on-time delivery, and ROI, from manufacturers, 3PLs, and distributors running Gemba Connect.",
+        latestCaseStudies: true,
+      },
+      {
+        name: "Blogs",
+        href: "/resources/blogs",
+        description:
+          "Expert articles on manufacturing ERP, Industry 4.0, AI in operations, lean management, and the practical playbooks used by plant leaders to modernize legacy systems.",
+        latestBlogs: true,
       },
     ],
   },
@@ -161,8 +152,17 @@ export default function Header() {
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [hoveredChild, setHoveredChild] = useState(0);
+  const [langOpen, setLangOpen] = useState(false);
+  const [selectedLang, setSelectedLang] = useState<string>("English");
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const langRef = useRef<HTMLDivElement>(null);
   const lastY = useRef(0);
+  const { translatePage, isTranslating, currentLang, userActivated } = useTranslation();
+
+  // Reset language label on mount / HMR reload
+  useEffect(() => {
+    setSelectedLang("English");
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -186,6 +186,31 @@ export default function Header() {
   useEffect(() => {
     setHoveredChild(0);
   }, [activeMenu]);
+
+  // Re-translate when mega-menu opens (its content mounts after initial translation)
+  useEffect(() => {
+    if (activeMenu && currentLang !== "en" && userActivated.current) {
+      const timer = setTimeout(() => translatePage(currentLang), 100);
+      return () => clearTimeout(timer);
+    }
+  }, [activeMenu, currentLang, translatePage, userActivated]);
+
+  // Close language dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    if (langOpen) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [langOpen]);
+
+  const selectLanguage = (nativeLabel: string, langCode: string) => {
+    setSelectedLang(nativeLabel);
+    setLangOpen(false);
+    translatePage(langCode, true);
+  };
 
   const openMenu = (name: string) => {
     clearTimeout(closeTimer.current);
@@ -229,7 +254,7 @@ export default function Header() {
           onMouseEnter={cancelClose}
         >
           {/* Nav bar row */}
-          <div className="px-5 sm:px-8">
+          <div className="px-5 sm:px-6">
             <div className="flex h-[60px] items-center justify-between gap-2">
               {/* Logo */}
               <Link
@@ -237,7 +262,8 @@ export default function Header() {
                 className="shrink-0 flex items-center"
                 onMouseEnter={() => { cancelClose(); setActiveMenu(null); }}
               >
-                <Image src="/logo.png" alt="Gemba Connect" width={180} height={46} className="h-12 w-auto header-logo" priority />
+                <Image src="/logo-dark.svg" alt="Gemba Connect" width={180} height={46} className="h-12 w-auto logo-for-dark" priority />
+                <Image src="/logo.svg" alt="Gemba Connect" width={180} height={46} className="h-12 w-auto logo-for-light" priority />
               </Link>
 
               {/* Desktop nav links */}
@@ -278,7 +304,7 @@ export default function Header() {
                 )}
               </nav>
 
-              {/* Phone icon + theme toggle + mobile toggle */}
+              {/* Phone icon + language selector + theme toggle + mobile toggle */}
               <div className="flex items-center gap-3">
                 <Link
                   href="/contact"
@@ -290,6 +316,60 @@ export default function Header() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
                   </svg>
                 </Link>
+
+                {/* Language selector */}
+                <div
+                  ref={langRef}
+                  className="hidden lg:inline-flex relative notranslate"
+                  onMouseEnter={() => { cancelClose(); setActiveMenu(null); }}
+                >
+                  <button
+                    onClick={() => setLangOpen(!langOpen)}
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-full border text-secondary transition-all duration-300 header-icon-btn"
+                    aria-label="Select language"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5a17.92 17.92 0 01-8.716-2.247m0 0A8.966 8.966 0 013 12c0-1.97.633-3.794 1.706-5.276" />
+                    </svg>
+                    <span className="text-[11px] font-medium text-primary max-w-[80px] truncate">{isTranslating ? "Translating…" : selectedLang}</span>
+                    <svg className={`w-2.5 h-2.5 transition-transform duration-200 opacity-50 ${langOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  <AnimatePresence>
+                    {langOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 top-full mt-2 w-[240px] max-h-[380px] overflow-y-auto rounded-xl border shadow-xl"
+                        style={{ borderColor: "var(--border)", background: "var(--header-bg)" }}
+                      >
+                        <div className="p-1.5">
+                          {countryDropdownList.languages.map((lang: { label: string; nativeLabel: string; lang: string }) => (
+                            <button
+                              key={lang.lang}
+                              onClick={() => selectLanguage(lang.nativeLabel, lang.lang)}
+                              className={`w-full text-left px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                                selectedLang === lang.nativeLabel
+                                  ? "text-accent-1 font-medium bg-[color-mix(in_srgb,var(--accent-1)_8%,transparent)]"
+                                  : "text-secondary hover:text-primary hover:bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)]"
+                              }`}
+                            >
+                              <span className="flex items-center justify-between">
+                                <span>{lang.nativeLabel}</span>
+                                <span className="text-[11px] text-muted ml-2">{lang.label}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
                 <div
                   className="hidden lg:inline-flex"
                   onMouseEnter={() => { cancelClose(); setActiveMenu(null); }}
@@ -320,7 +400,7 @@ export default function Header() {
                 style={{ borderColor: "var(--border)" }}
               >
                 <div className="px-5 sm:px-8">
-                  <div className={`grid min-h-[200px] ${(activeChild?.image || activeChild?.scene) ? "grid-cols-[320px_1fr_1fr]" : "grid-cols-[320px_1fr]"}`}>
+                  <div className={`grid min-h-[200px] ${(activeChild?.image || activeChild?.scene || activeChild?.latestCaseStudies || activeChild?.latestBlogs) ? "grid-cols-[320px_1fr_1fr]" : "grid-cols-[320px_1fr]"}`}>
                     {/* Left: sub-links */}
                     <div className="py-5 pr-5 border-r" style={{ borderColor: "var(--border)" }}>
                       {activeItem.children!.map((child, i) => (
@@ -405,19 +485,109 @@ export default function Header() {
                       </AnimatePresence>
                     </div>
 
-                    {/* Right: preview scene or image */}
-                    {(activeChild?.scene || activeChild?.image) && (
+                    {/* Right: preview scene, image, latest case studies, or latest blogs */}
+                    {(activeChild?.scene || activeChild?.image || activeChild?.latestCaseStudies || activeChild?.latestBlogs) && (
                       <div className="py-4 pl-5 border-l flex items-center justify-center" style={{ borderColor: "var(--border)" }}>
                         <AnimatePresence mode="wait">
                           <motion.div
-                            key={activeChild?.scene ?? activeChild?.image}
+                            key={activeChild?.scene ?? activeChild?.image ?? (activeChild?.latestCaseStudies ? "case-studies" : activeChild?.latestBlogs ? "blogs" : "")}
                             initial={{ opacity: 0, scale: 0.96 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.96 }}
                             transition={{ duration: 0.18 }}
                             className="relative w-full h-[260px] rounded-xl overflow-hidden"
                           >
-                            {activeChild?.scene === "wms" ? (
+                            {activeChild?.latestBlogs ? (
+                              <div className="flex flex-col gap-2.5 h-full p-1">
+                                <div className="flex items-center gap-1.5 mb-0.5">
+                                  <span className="inline-block w-3 h-px" style={{ background: "var(--accent-1)" }} />
+                                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--accent-1)" }}>
+                                    Latest
+                                  </span>
+                                </div>
+                                {BLOG_POSTS.slice(0, 3).map((post) => (
+                                  <Link
+                                    key={post.slug}
+                                    href={`/resources/blogs/${post.slug}`}
+                                    className="group flex items-center gap-3 p-2 rounded-lg transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)]"
+                                  >
+                                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0 border" style={{ borderColor: "var(--border)" }}>
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={post.image}
+                                        alt={post.title}
+                                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                      />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-0.5" style={{ color: "var(--accent-1)" }}>
+                                        {post.category}
+                                      </div>
+                                      <div className="text-[12.5px] font-semibold text-primary leading-tight truncate group-hover:text-accent-1 transition-colors">
+                                        {post.title}
+                                      </div>
+                                      <div className="flex gap-3 mt-1">
+                                        <span className="text-[10px] text-muted">{post.readTime}</span>
+                                        <span className="text-[10px] text-muted">{new Date(post.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                                      </div>
+                                    </div>
+                                    <svg
+                                      className="w-3.5 h-3.5 text-muted opacity-0 group-hover:opacity-60 transition-opacity shrink-0"
+                                      fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+                                    </svg>
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : activeChild?.latestCaseStudies ? (
+                              <div className="flex flex-col gap-2.5 h-full p-1">
+                                <div className="flex items-center gap-1.5 mb-0.5">
+                                  <span className="inline-block w-3 h-px" style={{ background: "var(--accent-1)" }} />
+                                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--accent-1)" }}>
+                                    Latest
+                                  </span>
+                                </div>
+                                {CASE_STUDIES.slice(0, 3).map((cs) => (
+                                  <Link
+                                    key={cs.slug}
+                                    href={`/resources/case-studies/${cs.slug}`}
+                                    className="group flex items-center gap-3 p-2 rounded-lg transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)]"
+                                  >
+                                    <div className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0 border" style={{ borderColor: "var(--border)" }}>
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={cs.image}
+                                        alt={cs.title}
+                                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                      />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] mb-0.5" style={{ color: "var(--accent-1)" }}>
+                                        {cs.tag}
+                                      </div>
+                                      <div className="text-[12.5px] font-semibold text-primary leading-tight truncate group-hover:text-accent-1 transition-colors">
+                                        {cs.title}
+                                      </div>
+                                      <div className="flex gap-3 mt-1">
+                                        {cs.stats.slice(0, 2).map((s) => (
+                                          <span key={s.label} className="text-[10px] text-muted">
+                                            <span className="font-bold" style={{ color: "var(--accent-1)" }}>{s.value}</span>{" "}
+                                            {s.label}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                    <svg
+                                      className="w-3.5 h-3.5 text-muted opacity-0 group-hover:opacity-60 transition-opacity shrink-0"
+                                      fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                                    >
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+                                    </svg>
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : activeChild?.scene === "wms" ? (
                               <SceneWMS />
                             ) : activeChild?.scene === "crm" ? (
                               <SceneCRM />
@@ -427,8 +597,6 @@ export default function Header() {
                               <SceneQCS />
                             ) : activeChild?.scene === "mts" ? (
                               <SceneMTS />
-                            ) : activeChild?.scene === "pts" ? (
-                              <ScenePTS />
                             ) : activeChild?.scene === "fts" ? (
                               <SceneFTS />
                             ) : activeChild?.image ? (
@@ -463,7 +631,8 @@ export default function Header() {
           >
             <div className="pt-6 px-6 flex items-center justify-between">
               <Link href="/" onClick={() => setMobileOpen(false)}>
-                <Image src="/logo.png" alt="Gemba Connect" width={160} height={40} className="h-10 w-auto header-logo" />
+                <Image src="/logo-dark.svg" alt="Gemba Connect" width={160} height={40} className="h-10 w-auto logo-for-dark" />
+                <Image src="/logo.svg" alt="Gemba Connect" width={160} height={40} className="h-10 w-auto logo-for-light" />
               </Link>
               <button onClick={() => setMobileOpen(false)} className="p-2 text-primary" aria-label="Close">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -506,6 +675,56 @@ export default function Header() {
               ))}
             </div>
             <div className="p-6">
+              {/* Mobile language selector */}
+              <div className="mb-4 notranslate">
+                <span className="text-xs uppercase tracking-[0.22em] text-muted px-1 mb-2 block">Language</span>
+                <button
+                  onClick={() => setLangOpen(!langOpen)}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-[13px] font-medium text-secondary"
+                  style={{ borderColor: "var(--border)" }}
+                >
+                  <span className="flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5a17.92 17.92 0 01-8.716-2.247m0 0A8.966 8.966 0 013 12c0-1.97.633-3.794 1.706-5.276" />
+                    </svg>
+                    {selectedLang}
+                  </span>
+                  <svg className={`w-3.5 h-3.5 opacity-40 transition-transform duration-200 ${langOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <AnimatePresence>
+                  {langOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-2 max-h-[200px] overflow-y-auto rounded-xl border p-1.5" style={{ borderColor: "var(--border)" }}>
+                        {countryDropdownList.languages.map((lang: { label: string; nativeLabel: string; lang: string }) => (
+                          <button
+                            key={lang.lang}
+                            onClick={() => selectLanguage(lang.nativeLabel, lang.lang)}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                              selectedLang === lang.nativeLabel
+                                ? "text-accent-1 font-medium"
+                                : "text-secondary hover:text-primary"
+                            }`}
+                          >
+                            <span className="flex items-center justify-between">
+                              <span>{lang.nativeLabel}</span>
+                              <span className="text-[11px] text-muted ml-2">{lang.label}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
               <div className="flex items-center justify-between mb-4 px-1">
                 <span className="text-xs uppercase tracking-[0.22em] text-muted">Appearance</span>
                 <ThemeToggle />

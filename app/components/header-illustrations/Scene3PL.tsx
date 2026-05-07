@@ -96,7 +96,7 @@ export default function Scene3PL() {
         // 2. Sorter arm flicks in the right direction
         //    A = up (negative rotation), B = straight (no rotation), C = down (positive)
         const arm = key === "A" ? -38 : key === "C" ? 38 : 0;
-        tl.to(sorterArm, { rotation: arm, duration: 0.25, ease: "back.out(2)" }, 0.75);
+        tl.to(sorterArm, { rotation: arm, duration: 0.25, ease: "bounce-out" }, 0.75);
 
         // 3. Parcel diverts to lane Y
         tl.to(parcel, { y: client.y, duration: 0.4, ease: "power2.out" }, 0.9);
@@ -111,7 +111,7 @@ export default function Scene3PL() {
         tl.to(parcel, { opacity: 0, duration: 0.15 }, 1.85);
         tl.fromTo(landing,
           { opacity: 0, scale: 0.5 },
-          { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)",
+          { opacity: 1, scale: 1, duration: 0.3, ease: "bounce-out",
             onStart: () => bump(key) }, 1.85);
         tl.to(landing, { opacity: 0, duration: 0.35 }, 2.6);
 

@@ -10,7 +10,9 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import { motion, useInView, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { TrendingUp, Zap, RotateCcw, RefreshCcw } from "lucide-react";
 import { useTheme } from "@/app/hooks/useTheme";
+import type { LucideIcon } from "lucide-react";
 
 /* ── Data ── */
 const CARDS = [
@@ -18,23 +20,25 @@ const CARDS = [
     stat: "25–40",
     suffix: "%",
     accent: "#C8F8A9",
-    accentLight: "#4A8A3A", // readable green on white
+    accentLight: "#4A8A3A",
     accentDim: "rgba(200,248,169,0.06)",
     label: "Productivity Lift",
+    icon: TrendingUp as LucideIcon,
     description:
       "Digitized execution at the point of work, eliminating manual fragmentation and driving frontline accountability.",
-    span: "md:col-span-7", // wider left
+    span: "md:col-span-7",
   },
   {
     stat: "60",
     suffix: "%",
     accent: "#90D1F1",
-    accentLight: "#0E7FB8", // readable blue on white
+    accentLight: "#0E7FB8",
     accentDim: "rgba(144,209,241,0.06)",
     label: "Faster Decisions",
+    icon: Zap as LucideIcon,
     description:
       "Live situational awareness across every plant, team and value chain. Lead with data, act in minutes.",
-    span: "md:col-span-5", // narrower right
+    span: "md:col-span-5",
   },
   {
     stat: "35",
@@ -43,6 +47,7 @@ const CARDS = [
     accentLight: "#0E7FB8",
     accentDim: "rgba(144,209,241,0.06)",
     label: "Less Rework",
+    icon: RotateCcw as LucideIcon,
     description:
       "ERPs, machines and people connected into one intelligent flow. Stop rebuilding the same fixes.",
     span: "md:col-span-5",
@@ -54,6 +59,7 @@ const CARDS = [
     accentLight: "#4A8A3A",
     accentDim: "rgba(200,248,169,0.06)",
     label: "Continuous Improvement",
+    icon: RefreshCcw as LucideIcon,
     description:
       "Lean, TPM and ISO discipline embedded into daily operations. Gains that hold, culture that shifts.",
     span: "md:col-span-7",
@@ -159,7 +165,19 @@ function BentoCard({
           aria-hidden="true"
         />
 
-        <div className="relative z-10 p-[clamp(28px,3.5vw,48px)] flex flex-col justify-between min-h-[clamp(280px,30vw,400px)]">
+        {/* Icon badge — top right, contained */}
+        <div
+          className="absolute top-[clamp(20px,2.5vw,36px)] right-[clamp(20px,2.5vw,36px)] z-10 flex items-center justify-center w-16 h-16 rounded-2xl transition-all duration-500 group-hover:scale-110"
+          style={{
+            background: `${card.accent}12`,
+            border: `1px solid ${card.accent}18`,
+          }}
+          aria-hidden="true"
+        >
+          <card.icon size={32} strokeWidth={1.6} style={{ color: accent, opacity: 0.5 }} className="transition-opacity duration-500 group-hover:opacity-100" />
+        </div>
+
+        <div className="relative z-10 p-[clamp(20px,2.5vw,32px)] flex flex-col justify-between min-h-[clamp(200px,22vw,280px)]">
           {/* Top: label + index */}
           <div className="flex items-start justify-between mb-auto">
             <span
@@ -168,21 +186,15 @@ function BentoCard({
             >
               {card.label}
             </span>
-            <span
-              className="text-[11px] font-[var(--font-mono)] font-medium tabular-nums"
-              style={{ color: "color-mix(in srgb, var(--text-primary) 18%, transparent)" }}
-            >
-              0{index + 1}
-            </span>
           </div>
 
           {/* Center: massive stat */}
-          <div className="my-auto py-6">
+          <div className="my-auto py-3">
             <div
               className="font-black leading-[0.85] tracking-[-0.05em] transition-transform duration-500 group-hover:scale-105 origin-left"
               style={{
                 color: accent,
-                fontSize: "clamp(64px, 10vw, 140px)",
+                fontSize: "clamp(52px, 8vw, 110px)",
               }}
             >
               {isInfinity ? (
@@ -204,7 +216,7 @@ function BentoCard({
           </div>
 
           {/* Bottom: description */}
-          <p className="text-[clamp(13px,1vw,15px)] leading-[1.7] text-muted group-hover:text-secondary transition-colors duration-500 max-w-[420px]">
+          <p className="text-[clamp(15px,1.15vw,18px)] leading-[1.75] text-muted group-hover:text-secondary transition-colors duration-500 max-w-[420px]">
             {card.description}
           </p>
         </div>
@@ -229,7 +241,7 @@ export default function WhatLeadersGet() {
   return (
     <section
       ref={sectionRef}
-      className="relative py-[clamp(100px,14vw,200px)] bg-bg overflow-hidden"
+      className="relative py-[clamp(40px,5vw,72px)] bg-bg overflow-hidden"
     >
       {/* Soft top/bottom vignettes */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -255,21 +267,21 @@ export default function WhatLeadersGet() {
           initial={{ opacity: 0, y: 48 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-[clamp(56px,7vw,100px)] max-w-[640px]"
+          className="mb-[clamp(24px,3vw,40px)] max-w-[640px]"
         >
-          <span className="block mb-6 font-[var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.35em] text-accent-1/70">
+          <span className="block mb-3 font-[var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.35em] text-accent-1/70">
             The impact
           </span>
-          <h2 className="font-black leading-[1.05] tracking-[-0.04em] text-[clamp(32px,5vw,68px)] text-primary">
+          <h2 className="font-black leading-[1.05] tracking-[-0.04em] text-[clamp(28px,4vw,52px)] text-primary">
             What Leaders Get
           </h2>
-          <p className="mt-5 text-[clamp(14px,1.1vw,17px)] leading-[1.75] text-muted max-w-[480px]">
+          <p className="mt-3 text-[clamp(14px,1.1vw,17px)] leading-[1.65] text-muted max-w-[480px]">
             Measurable outcomes from day one. Not slides, not dashboards, real operational shift.
           </p>
         </motion.div>
 
         {/* ── Bento grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
           {CARDS.map((card, i) => (
             <BentoCard key={card.label} card={card} index={i} inView={isInView} />
           ))}

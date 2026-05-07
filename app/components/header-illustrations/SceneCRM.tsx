@@ -75,7 +75,7 @@ export default function SceneCRM() {
         .to(progress, { scaleX: 1.0, duration: 0.6 }, 2.5)
 
         // ── Won pop ─────────────────────────────────────────
-        .to(won, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 3.0)
+        .to(won, { opacity: 1, scale: 1, duration: 0.35, ease: "bounce-out" }, 3.0)
         .to(hero, { y: CARD_Y - 4, duration: 0.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 3.05)
         .to(won, { opacity: 0, duration: 0.3 }, 3.9)
 

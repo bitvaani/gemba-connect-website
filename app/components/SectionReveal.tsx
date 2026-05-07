@@ -27,29 +27,24 @@ export default function SectionReveal({ children, offset = 120, duration = 0.5 }
     () => {
       if (!ref.current) return;
 
-      gsap.fromTo(
-        ref.current,
-        {
-          opacity: 0,
-          y: offset,
-          scale: 0.985,
-          filter: "blur(4px)",
+      // gsap.from with immediateRender:true (default) sets the element to the
+      // "from" state immediately on mount — elements are correctly invisible
+      // below the fold from the start, with no flash of content.
+      gsap.from(ref.current, {
+        opacity: 0,
+        y: offset,
+        scale: 0.985,
+        filter: "blur(4px)",
+        duration: 0.9,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ref.current,
+          start: "top 88%",
+          toggleActions: "play none none none",
+          once: true,
+          invalidateOnRefresh: true,
         },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          filter: "blur(0px)",
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ref.current,
-            start: "top 95%",
-            end: `top ${45}%`,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
+      });
     },
     { scope: ref },
   );

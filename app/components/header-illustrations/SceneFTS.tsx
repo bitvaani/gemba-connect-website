@@ -125,11 +125,11 @@ export default function SceneFTS() {
       // 4. Destination pin drops + radar ring pings
       tl.to(destPin, {
         opacity: 1, y: 0,
-        duration: 0.4, ease: "back.out(2.4)",
+        duration: 0.4, ease: "bounce-out",
       }, 3.4);
       tl.to(destDot, {
         scale: 1,
-        duration: 0.3, ease: "back.out(2.2)",
+        duration: 0.3, ease: "bounce-out",
       }, 3.55);
       tl.to(destRing, {
         opacity: 0.55, scale: 1,

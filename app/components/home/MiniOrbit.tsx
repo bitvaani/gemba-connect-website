@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { gsap } from "@/app/lib/gsap";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import { useTheme } from "@/app/hooks/useTheme";
 
 type Product = {
   id: string;
@@ -36,7 +37,6 @@ const PRODUCTS: Product[] = [
   { id: "3pl", short: "3PL", color: "#B8D9F0", Icon: Truck       },
   { id: "qcs", short: "QCS", color: "#C8F8A9", Icon: ShieldCheck },
   { id: "mts", short: "MTS", color: "#90D1F1", Icon: Wrench      },
-  { id: "pts", short: "PTS", color: "#C8F8A9", Icon: Tag         },
   { id: "fts", short: "FTS", color: "#B8D9F0", Icon: Navigation  },
 ];
 
@@ -53,6 +53,8 @@ export default function MiniOrbit({
   const puckRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   const reduced = usePrefersReducedMotion();
+  const theme = useTheme();
+  const isLight = theme === "light";
 
   const PUCK = 34;
   const R = Math.round(size / 2 - PUCK / 2 - 6);
@@ -90,7 +92,7 @@ export default function MiniOrbit({
           scale: 1,
           opacity: 1,
           duration: 1.1,
-          ease: "back.out(1.5)",
+          ease: "bounce-out",
           stagger: { each: 0.03, from: "random" },
         },
         0.3,
@@ -214,20 +216,22 @@ export default function MiniOrbit({
           <span
             className="absolute inset-[-20%] rounded-full"
             style={{
-              background:
-                "radial-gradient(circle, rgba(235,245,255,0.35) 0%, rgba(200,220,245,0.12) 40%, rgba(0,0,0,0) 75%)",
+              background: isLight
+                ? "radial-gradient(circle, rgba(14,127,184,0.12) 0%, rgba(14,127,184,0.05) 40%, rgba(0,0,0,0) 75%)"
+                : "radial-gradient(circle, rgba(235,245,255,0.35) 0%, rgba(200,220,245,0.12) 40%, rgba(0,0,0,0) 75%)",
               filter: "blur(3px)",
             }}
           />
           <Image
-            src="/logo-white.svg"
-            alt=""
+            src="/logo.svg"
+            alt="Gemba Connect"
             width={40}
             height={40}
             className="relative z-10 h-8 w-8 object-contain"
             style={{
-              filter:
-                "drop-shadow(0 0 8px rgba(220,235,255,0.65)) drop-shadow(0 0 16px rgba(200,222,245,0.3))",
+              filter: isLight
+                ? "drop-shadow(0 0 8px rgba(14,127,184,0.30)) drop-shadow(0 0 16px rgba(14,127,184,0.15))"
+                : "drop-shadow(0 0 8px rgba(220,235,255,0.65)) drop-shadow(0 0 16px rgba(200,222,245,0.3))",
             }}
           />
         </div>

@@ -12,13 +12,9 @@
    ════════════════════════════════════════════════════════════════════ */
 
 import { useRef, useEffect, useState, useCallback } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
+import { gsap, ScrollTrigger } from "@/app/lib/gsap";
 import { useTheme } from "@/app/hooks/useTheme";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const TOTAL = 4;
 
@@ -153,11 +149,19 @@ export default function ProblemScroll() {
     >
       <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden">
 
-        {/* ── Pulsating grid canvas ── */}
-        <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />
+        {/* ── Pulsating grid canvas (fades out on slide 4) ── */}
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 pointer-events-none"
+          style={{ opacity: active === 3 ? 0 : 1, transition: "opacity 0.8s ease" }}
+        />
 
-        {/* ── Vignettes ── */}
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {/* ── Vignettes (fade out on slide 4) ── */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style={{ opacity: active === 3 ? 0 : 1, transition: "opacity 0.8s ease" }}
+        >
           <div className="absolute inset-x-0 top-0 h-[30%] bg-gradient-to-b from-bg to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-bg to-transparent" />
           <div className="absolute inset-y-0 left-0 w-[12%] bg-gradient-to-r from-bg to-transparent" />
@@ -205,9 +209,27 @@ export default function ProblemScroll() {
             <span className="mb-8 font-[var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.35em] text-[rgba(245,247,250,0.2)]">
               03 / 04
             </span>
-            <h2 className="font-black leading-[1.05] tracking-[-0.035em] text-[clamp(32px,5vw,64px)] text-primary mb-8">
+
+            <h2 className="font-black leading-[1.05] tracking-[-0.035em] text-[clamp(32px,5vw,64px)] text-primary mb-10">
               Built by <span className="text-[#90D1F1]">Gemba Concepts</span>
             </h2>
+
+            {/* Logo card — white frosted pill so the full-color logo reads on dark bg */}
+            <div className="relative flex items-center justify-center mb-10">
+              {/* Ambient glow behind the card */}
+              <div className="absolute w-[360px] h-[200px] rounded-full blur-[80px] opacity-20 bg-white pointer-events-none" />
+              <div className="relative z-10 bg-white/95 rounded-2xl px-10 py-6 shadow-[0_8px_40px_rgba(0,0,0,0.35)]">
+                <Image
+                  src="/GembaConcepts-log.png"
+                  alt="Gemba Concepts"
+                  width={395}
+                  height={286}
+                  className="w-[160px] sm:w-[200px] lg:w-[220px] h-auto"
+                  priority
+                />
+              </div>
+            </div>
+
             <p className="max-w-xl text-[clamp(15px,1.2vw,20px)] leading-[1.75] text-[rgba(245,247,250,0.45)]">
               Consultants who&rsquo;ve spent years fixing real factory problems, from shop floor chaos to boardroom clarity.
             </p>
@@ -217,31 +239,80 @@ export default function ProblemScroll() {
 
         {/* ── SLIDE 4: AI-powered platform + metrics ── */}
         <SlideFrame active={active} index={3}>
-          <div className="flex flex-col items-center text-center max-w-[900px]">
-            <span className="mb-8 font-[var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.35em] text-[#C8F8A9]">
+          {/* Full-bleed product collage background */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div
+              className="absolute inset-0 grid grid-cols-3 grid-rows-3"
+              style={{
+                opacity: isLight ? 0.35 : 0.18,
+                filter: isLight ? "blur(1.5px) saturate(0.5)" : "blur(1.5px) saturate(0.35)",
+              }}
+            >
+              {[
+                "/WMS-images/01 Inbound that actually closes the loop.png",
+                "/CRM-images/01 Intelligent Ticket Management.png",
+                "/FTS-images/03 Multi-branch visibility, one control tower.png",
+                "/QCS-images/07 Live dashboards that enable real-time decisions.png",
+                "/mts-images/02 Breakdowns Converted Into Structured Workflows.png",
+                "/3-PL-solution-images/01 ASN-Driven Inbound Control.png",
+                "/WMS-images/05 Live dashboards — no more stale reports.png",
+                "/FTS-images/01 Real-time tracking that removes guesswork.png",
+                "/CRM-images/04 Performance Dashboards Leadership Actually Wants.png",
+              ].map((src, i) => (
+                <div key={i} className="relative overflow-hidden">
+                  <Image
+                    src={src}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="34vw"
+                  />
+                </div>
+              ))}
+            </div>
+            {/* Darken overlay for readability */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: isLight
+                  ? "radial-gradient(ellipse at center, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.7) 70%)"
+                  : "radial-gradient(ellipse at center, rgba(10,14,20,0.4) 0%, rgba(10,14,20,0.85) 70%)",
+              }}
+            />
+          </div>
+
+          <div className="relative z-10 flex flex-col items-center text-center max-w-[960px] px-6">
+            <span className="mb-6 font-[var(--font-mono)] text-[11px] font-medium uppercase tracking-[0.35em]" style={{ color: isLight ? "#4A8A3A" : "#C8F8A9" }}>
               04 / 04
             </span>
-            <h2 className="font-black leading-[1.05] tracking-[-0.035em] text-[clamp(28px,4.5vw,56px)] text-primary mb-6">
+            <h2 className="font-black leading-[1.05] tracking-[-0.035em] text-[clamp(30px,5vw,64px)] text-primary mb-5">
               An AI-powered platform that runs
               <br />
-              your operations <span className="text-[#C8F8A9]">smarter</span>.
+              your operations <span style={{ color: isLight ? "#4A8A3A" : "#C8F8A9" }}>smarter</span>.
             </h2>
-            <p className="max-w-lg text-[clamp(14px,1.1vw,17px)] leading-[1.7] text-[rgba(245,247,250,0.4)] mb-12">
+            <p className="max-w-xl text-[clamp(15px,1.2vw,18px)] leading-[1.7] mb-14" style={{ color: isLight ? "rgba(0,0,0,0.5)" : "rgba(245,247,250,0.45)" }}>
               Gemba Connect brings decades of consulting expertise into software so you outperform every operation, every day.
             </p>
 
-            {/* Metrics row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-[720px]">
+            {/* Metrics row — bigger cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 w-full max-w-[840px]">
               {[
                 { label: "Downtime", value: "3.2%", sub: "from 18%", color: "var(--accent-2)" },
                 { label: "OEE", value: "87%", sub: "from 52%", color: "var(--accent-1)" },
                 { label: "Accuracy", value: "99.6%", sub: "from 89%", color: "var(--text-primary)" },
                 { label: "Response", value: "12 min", sub: "from 4.2 hrs", color: "var(--accent-1)" },
               ].map((m) => (
-                <div key={m.label} className="rounded-xl border border-white/[0.06] p-4 sm:p-5" style={{ background: isLight ? "rgba(255,255,255,0.7)" : "rgba(12,16,24,0.7)" }}>
-                  <p className="font-[var(--font-mono)] text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-[rgba(245,247,250,0.3)] mb-2">{m.label}</p>
-                  <p className="text-[22px] sm:text-[28px] font-bold tracking-tight" style={{ color: m.color }}>{m.value}</p>
-                  <p className="text-[10px] text-[rgba(245,247,250,0.2)] mt-1 line-through">{m.sub}</p>
+                <div
+                  key={m.label}
+                  className="rounded-2xl p-5 sm:p-6 backdrop-blur-md"
+                  style={{ 
+                    background: isLight ? "rgba(255,255,255,0.65)" : "rgba(12,16,24,0.6)",
+                    border: isLight ? "1px solid rgba(0,0,0,0.08)" : "1px solid rgba(255,255,255,0.08)",
+                  }}
+                >
+                  <p className="font-[var(--font-mono)] text-[10px] sm:text-[11px] uppercase tracking-[0.2em] mb-3" style={{ color: isLight ? "rgba(0,0,0,0.35)" : "rgba(245,247,250,0.35)" }}>{m.label}</p>
+                  <p className="text-[28px] sm:text-[36px] font-bold tracking-tight leading-none" style={{ color: m.color }}>{m.value}</p>
+                  <p className="text-[11px] sm:text-[12px] mt-2 line-through" style={{ color: isLight ? "rgba(0,0,0,0.2)" : "rgba(245,247,250,0.22)" }}>{m.sub}</p>
                 </div>
               ))}
             </div>

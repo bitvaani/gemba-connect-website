@@ -4,118 +4,18 @@
    FINAL CTA — Merged AI Future + CTA closing section
 
    Full-viewport cinematic closer. AI-forward messaging on top,
-   dual CTA buttons below, animated particle mesh background,
+   dual CTA buttons below, GPU convergence particle field background,
    and a pulsing "ready" signal badge. This is the last thing
    visitors see — make it count.
    ════════════════════════════════════════════════════════════════════ */
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef } from "react";
+import dynamic from "next/dynamic";
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
 import { useTheme } from "@/app/hooks/useTheme";
 
-/* ── Particle mesh background ── */
-function ParticleMesh({ isLight }: { isLight: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rafRef = useRef(0);
-
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => {
-      ctx.clearRect(0, 0, w, h);
-
-      // Nodes
-      const nodes: [number, number][] = [];
-      const cols = 12;
-      const rows = 8;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = (c / (cols - 1)) * w;
-          const y = (r / (rows - 1)) * h;
-          const ox = Math.sin(t * 0.4 + c * 0.8 + r * 0.5) * 12;
-          const oy = Math.cos(t * 0.3 + r * 0.9 + c * 0.4) * 10;
-          nodes.push([x + ox, y + oy]);
-        }
-      }
-
-      const lineRgb = isLight ? "14,127,184" : "144,209,241";
-      const dotRgb = isLight ? "14,127,184" : "144,209,241";
-      const lineAlpha = isLight ? 0.22 : 0.1;
-      const dotBase = isLight ? 0.35 : 0.14;
-      const dotPulse = isLight ? 0.20 : 0.12;
-
-      // Lines
-      ctx.strokeStyle = `rgba(${lineRgb},${lineAlpha})`;
-      ctx.lineWidth = isLight ? 0.9 : 0.7;
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dx = nodes[j][0] - nodes[i][0];
-          const dy = nodes[j][1] - nodes[i][1];
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < w * 0.18) {
-            ctx.beginPath();
-            ctx.moveTo(nodes[i][0], nodes[i][1]);
-            ctx.lineTo(nodes[j][0], nodes[j][1]);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Dots
-      for (const [x, y] of nodes) {
-        const pulse = Math.sin(t * 0.8 + x * 0.005 + y * 0.005) * 0.5 + 0.5;
-        ctx.beginPath();
-        ctx.arc(x, y, 1.6 + pulse * 0.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${dotRgb},${dotBase + pulse * dotPulse})`;
-        ctx.fill();
-      }
-    },
-    [isLight]
-  );
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const parent = c.parentElement;
-      if (!parent) return;
-      const w = parent.offsetWidth;
-      const h = parent.offsetHeight;
-      c.width = w * dpr;
-      c.height = h * dpr;
-      c.style.width = `${w}px`;
-      c.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const start = performance.now();
-    const loop = () => {
-      const t = (performance.now() - start) / 1000;
-      const parent = c.parentElement;
-      if (parent) draw(ctx, parent.offsetWidth, parent.offsetHeight, t);
-      rafRef.current = requestAnimationFrame(loop);
-    };
-    rafRef.current = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("resize", resize);
-    };
-  }, [draw]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 pointer-events-none"
-      aria-hidden="true"
-    />
-  );
-}
+const ConvergenceField = dynamic(() => import("./ConvergenceField"), { ssr: false });
 
 export default function FinalCTA() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -128,8 +28,8 @@ export default function FinalCTA() {
       ref={sectionRef}
       className="relative min-h-[85vh] flex items-center justify-center bg-bg overflow-hidden py-[clamp(80px,14vw,180px)]"
     >
-      {/* Mesh background */}
-      <ParticleMesh isLight={isLight} />
+      {/* GPU Convergence particle field */}
+      <ConvergenceField isLight={isLight} />
 
       {/* Radial glows */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -268,6 +168,23 @@ export default function FinalCTA() {
           >
             Explore Case Studies
           </Link>
+        </motion.div>
+
+        {/* Global presence */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
+          className="flex items-center justify-center gap-2.5 mt-10 text-[11px] uppercase tracking-[0.12em] text-muted"
+        >
+          <svg className="w-3.5 h-3.5 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+          </svg>
+          <span>India</span>
+          <span className="opacity-30">|</span>
+          <span>UAE</span>
+          <span className="opacity-30">|</span>
+          <span>Africa</span>
         </motion.div>
       </div>
     </section>

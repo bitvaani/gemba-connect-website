@@ -144,8 +144,8 @@ export default function SceneMTS() {
       // Health flips to fault color when anomaly peaks
       tl.call(() => setHealth(0), [], 1.35);
       // Anomaly marker: dot + pulsing ring at the spike location
-      tl.to(anomalyDot,  { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.2)" }, 1.3);
-      tl.to(anomalyRing, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, 1.3);
+      tl.to(anomalyDot,  { opacity: 1, scale: 1, duration: 0.25, ease: "bounce-out" }, 1.3);
+      tl.to(anomalyRing, { opacity: 1, scale: 1, duration: 0.3, ease: "bounce-out" }, 1.3);
       tl.to(anomalyRing, { scale: 1.8, opacity: 0, duration: 0.9, ease: "power2.out", repeat: 1 }, 1.5);
 
       // ── Wrench intervention ─────────────────────────────
@@ -162,7 +162,7 @@ export default function SceneMTS() {
       tl.call(() => setHealth(1), [], 3.7);
 
       // PM chip stamps the close-out
-      tl.to(pmChip, { x: PM_REST_X, y: PM_REST_Y, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 3.8);
+      tl.to(pmChip, { x: PM_REST_X, y: PM_REST_Y, opacity: 1, duration: 0.35, ease: "bounce-out" }, 3.8);
 
       // ── Reset ───────────────────────────────────────────
       tl.to(wrench, {

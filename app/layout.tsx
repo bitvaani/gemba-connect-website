@@ -4,7 +4,6 @@ import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SmoothScroll from "./components/SmoothScroll";
-import SectionSnapper from "./components/SectionSnapper";
 import GlobalCursor from "./components/GlobalCursor";
 
 const interTight = Inter_Tight({
@@ -74,7 +73,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-bg text-primary" suppressHydrationWarning>
         <SmoothScroll />
-        <SectionSnapper />
         <GlobalCursor />
         <Header />
         <main>{children}</main>

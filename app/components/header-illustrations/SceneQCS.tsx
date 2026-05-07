@@ -104,18 +104,18 @@ export default function SceneQCS() {
 
         if (i === NC_ROW_IDX) {
           // NC path: red flag appears, pulses, CAPA chip arrives, then tick
-          tl.to(ncRing, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, t + 0.25);
+          tl.to(ncRing, { opacity: 1, scale: 1, duration: 0.2, ease: "bounce-out" }, t + 0.25);
           tl.to(ncRing, { scale: 1.15, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, t + 0.5);
           tl.fromTo(capaChip,
             { opacity: 0, y: CAPA_Y + 8 },
             { opacity: 1, y: CAPA_Y, duration: 0.3 }, t + 0.55);
           tl.to(capaChip, { opacity: 0, duration: 0.25 }, t + 1.25);
           tl.to(ncRing,   { opacity: 0, duration: 0.25 }, t + 1.25);
-          tl.to(ticks[i], { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, t + 1.4);
+          tl.to(ticks[i], { opacity: 1, scale: 1, duration: 0.3, ease: "bounce-out" }, t + 1.4);
           tl.call(() => setRing(((i + 1) / ROWS.length) * 100), [], t + 1.5);
           cursor += NC_ROW;
         } else {
-          tl.to(ticks[i], { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, t + 0.3);
+          tl.to(ticks[i], { opacity: 1, scale: 1, duration: 0.3, ease: "bounce-out" }, t + 0.3);
           tl.call(() => setRing(((i + 1) / ROWS.length) * 100), [], t + 0.4);
           cursor += NORMAL_ROW;
         }

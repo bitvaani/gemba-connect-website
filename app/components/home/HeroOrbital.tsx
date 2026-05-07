@@ -39,7 +39,6 @@ const PRODUCTS: Product[] = [
   { id: "3pl", short: "3PL", full: "Third-Party Logistics",          color: "#B8D9F0", Icon: Truck       },
   { id: "qcs", short: "QCS", full: "Quality Control System",         color: "#C8F8A9", Icon: ShieldCheck },
   { id: "mts", short: "MTS", full: "Maintenance Tracking System",    color: "#90D1F1", Icon: Wrench      },
-  { id: "pts", short: "PTS", full: "Price Tracking System",          color: "#C8F8A9", Icon: Tag         },
   { id: "fts", short: "FTS", full: "Fleet Tracking System",          color: "#B8D9F0", Icon: Navigation  },
 ];
 
@@ -158,7 +157,7 @@ export default function HeroOrbital() {
           scale: 1,
           opacity: 1,
           duration: 1.4,
-          ease: "back.out(1.6)",
+          ease: "bounce-out",
           stagger: {
             each: 0.04,
             from: "random",
@@ -574,7 +573,7 @@ export default function HeroOrbital() {
             />
             {/* Gemba logo */}
             <Image
-              src={orbitIsLight ? "/logo.svg" : "/logo-white.svg"}
+              src="/logo.svg"
               alt="Gemba Connect"
               width={112}
               height={112}
